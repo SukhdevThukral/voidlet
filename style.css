@@ -1,0 +1,11 @@
+html, body{
+    margin: 0;
+    height: 100%;
+    background: #0b0b1a;
+    overflow: hidden;
+    touch-action: none;
+}
+
+#mainGame{
+    position: fixed;
+}
