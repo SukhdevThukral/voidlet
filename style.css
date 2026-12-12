@@ -8,4 +8,10 @@ html, body{
 
 #mainGame{
     position: fixed;
+    inset: 0;
+}
+
+canvas{
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
 }
