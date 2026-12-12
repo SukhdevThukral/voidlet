@@ -4,7 +4,7 @@ const h = 270;
 const totalLives = 3;
 const fireDelay = 260;
 const bulletSpeed = 260;
-const enemySpeed = 30;
+const enemySpeed = 32;
 const spawnDelay = 900;
 const spawnMin = 450;
 const moveEase = 0.3;
@@ -15,24 +15,60 @@ const sprites ={
     bullet:[2,5,  0xffe14d]
 };
 
+
+class Title extends Phaser.Scene{
+    constructor() {
+        super('Title')
+    }
+
+    create(){
+        this.add.text(w/2, h/2  - 30, 'VOIDLET', {
+            fontFamily: 'monospace',
+            fontSize: '25px',
+            fontStyle: 'bold',
+            color: '#4ee1ff',
+        }).setOrigin(0.5);
+
+        const startText = this.add.text(w/2, h/2 + 20, 'tap to start', {
+            fontFamily: 'monospace',
+            fontSize: '10px',
+            color: '#ffffff'
+        }).setOrigin(0.5);
+
+        this.time.addEvent({
+            delay: 450,
+            loop: true,
+            callback: ()=> {
+                startText.setVisible(!startText.visible)
+            }
+        });
+
+        const start = () => this.scene.start('Play');
+        this.input.once('pointerdown', start);
+        this.input.keyboard.once('keydown-SPACE', start);
+        this.input.keyboard.once('keydown-ENTER', start);
+    }
+}
+
 class Play extends Phaser.Scene{
     constructor(){super('Play');}
 
     create(){
         this.score = 0;
         this.lives = totalLives;
-
         this.over = false;
+        this.paused = false;
+        this.pauseUI = [];
 
-        Object.entries(sprites).forEach(([key, [w,h,color]]) => {
+        Object.entries(sprites).forEach(([key, [sw,sh,color]]) => {
             if(this.textures.exists(key)){
                 return;
             }
             const g = this.make.graphics({
                 add: false
             });
-            g.fillStyle(color).fillRect(0, 0, w, h);
-            g.generateTexture(key, w, h);
+            g.fillStyle(color).fillRect(0, 0, sw, sh);
+            g.generateTexture(key, sw, sh);
             g.destroy();
         });
 
@@ -65,17 +101,55 @@ class Play extends Phaser.Scene{
 
         this.showLives();
 
-        this.input.on('pointermove', (p)=>{
-            this.targetX = p.x;
+        this.input.on('pointermove', (p) => {
             this.targetX = p.x;
         });
-
+        this.input.on('pointerdown', (p) => {
+            if (this.paused){
+                this.togglePause()
+                return;
+            }
+            this.targetX = p.x;
+        });
         this.cursors = this.input.keyboard.createCursorKeys();
+        this.input.keyboard.on('keydown-ESC', () => {
+            this.togglePause()
+        });
 
         this.time.addEvent({delay: fireDelay, loop: true, callback: ()=>{
             this.shoot()
         }});
         this.scheduleSpawn(600);
+    }
+
+    togglePause(){
+        if (this.over){
+            return;
+        }
+
+        this.paused = !this.paused;
+
+        if (this.paused){
+            this.physics.pause();
+            this.time.paused = true;
+
+            const dim = this.add.rectangle(0,0,w,h,0x000000, 0.5 ).setOrigin(0).setDepth(50);
+            const title = this.add.text(w/2, h/2 - 8, 'PAUSED', {
+                fontFamily: 'monospace',  fontSize: '15px', fontStyle: 'bold', color: '#ffffff'
+            }).setOrigin(0.5).setDepth(51);
+            
+            const hint = this.add.text(w/2, h/2 + 14, 'esc / tap to resume', {
+                fontFamily: 'monospace', fontSize: '9px', color: '#d6341f'
+            }).setOrigin(0.5).setDepth(51);
+            this.pauseUI = [dim, title, hint];
+        } else{
+            this.physics.resume();
+            this.time.paused = false;
+            this.pauseUI.forEach((o)=> {
+                o.destroy()
+            });
+            this.pauseUI = [];
+        }
     }
 
     shoot(){
@@ -110,7 +184,7 @@ class Play extends Phaser.Scene{
     }
 
     showLives(){
-        this.livesText.setText('♡'.repeat(Math.max(0, this.lives)));
+        this.livesText.setText('❤'.repeat(Math.max(0, this.lives)));
     }
 
     gameOver(){
@@ -134,7 +208,7 @@ class Play extends Phaser.Scene{
     }
 
     update(){
-        if (this.over){
+        if (this.over || this.paused){
             return;
         }
 
@@ -178,5 +252,5 @@ new Phaser.Game({
             debug: false
         }
     },
-    scene: [Play],
+    scene: [Title, Play],
 });
