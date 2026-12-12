@@ -5,6 +5,9 @@ const totalLives = 3;
 const fireDelay = 260;
 const bulletSpeed = 260;
 const enemySpeed = 30;
+const spawnDelay = 900;
+const spawnMin = 450;
+const moveEase = 0.3;
 
 const sprites ={
     ship:[9, 8, 0x4ee1ff],
@@ -28,8 +31,8 @@ class Play extends Phaser.Scene{
             const g = this.make.graphics({
                 add: false
             });
-            g.fillStyle(color).fillReact(0, 0, w, h);
-            g.generateStructure(key, w, h);
+            g.fillStyle(color).fillRect(0, 0, w, h);
+            g.generateTexture(key, w, h);
             g.destroy();
         });
 
@@ -61,12 +64,105 @@ class Play extends Phaser.Scene{
         }).setOrigin(1,0);
 
         this.showLives();
+
+        this.input.on('pointermove', (p)=>{
+            this.targetX = p.x;
+            this.targetX = p.x;
+        });
+
+        this.cursors = this.input.keyboard.createCursorKeys();
+
+        this.time.addEvent({delay: fireDelay, loop: true, callback: ()=>{
+            this.shoot()
+        }});
+        this.scheduleSpawn(600);
+    }
+
+    shoot(){
+        if (this.over){
+            return;
+        }
+        this.bullets.create(this.player.x, this.player.y - 8, 'bullet').setVelocityY(-bulletSpeed);
+    }
+
+    scheduleSpawn(delay){
+        this.time.delayedCall(delay, ()=> {
+            if (this.over){
+                return;
+            }
+            const x = Phaser.Math.Between(8, w - 8);
+            this.enemies.create(x, -8, 'enemy').setVelocityY(enemySpeed);
+
+            this.scheduleSpawn(Math.max(spawnMin, spawnDelay - this.score*6));
+        });
+    }
+
+    loseLife(){
+        if (this.over){
+            return;
+        }
+        this.lives--;
+        this.showLives();
+        this.cameras.main.shake(120, 0.01);
+        if (this.lives <= 0){
+            this.gameOver();
+        }
+    }
+
+    showLives(){
+        this.livesText.setText('♡'.repeat(Math.max(0, this.lives)));
+    }
+
+    gameOver(){
+        this.over = true;
+        this.physics.pause();
+        this.add.rectangle(0,0,w,h,0x000000, 0.6).setOrigin(0);
+
+        const style = {
+            fontFamily: 'monospace', fontSize: '15px', color: '#ffffff'
+        };
+        this.add.text(w/2, h/2 -16, 'GAME OVER', {...style, color: '#ff4d8d'}).setOrigin(0.5);
+        this.add.text(w/2, h/2 + 4, 'score ' + this.score, style).setOrigin(0.5);
+        this.add.text(w/2,h/2 + 30,  'tap to retry', {
+            ...style, fontSize: '10px', color: '#7f8cc9'
+        }).setOrigin(0.5);
+
+        this.time.delayedCall(400, () => {
+            this.input.once('pointerdown', ()=> this.scene.restart());
+            this.input.keyboard.once('keydown-SPACE', ()=> this.scene.restart());
+        });
+    }
+
+    update(){
+        if (this.over){
+            return;
+        }
+
+        if (this.cursors.left.isDown){
+            this.targetX -= 2.5;
+        }
+        if (this.cursors.right.isDown){
+            this.targetX += 2.5;
+        }
+
+        this.targetX = Phaser.Math.Clamp(this.targetX, 6, w - 6);
+        this.player.x +=  (this.targetX - this.player.x) * moveEase;
+
+        this.bullets.getChildren().forEach((b) => {
+            if (b.y < -6) b.destroy();
+        });
+        this.enemies.getChildren().forEach((e) => {
+            if (e.y > h + 8){
+                e.destroy();
+                this.loseLife();
+            }
+        });
     }
 }
 
 new Phaser.Game({
     type: Phaser.AUTO,
-    parent: 'game',
+    parent: 'mainGame',
     backgroundColor: '#0b0b1a',
     pixelArt: true,
     roundPixels: true,
