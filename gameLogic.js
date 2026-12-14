@@ -220,18 +220,6 @@ class Play extends Phaser.Scene{
 
         if (this.lives <= 0){
             this.gameOver();
-        } else if(hit){
-            this.snapDustEffect(this.player, 0x4ee1ff);
-            this.player.setVisible(false);
-            this.player.body.enable = false;
-
-            this.time.delayedCall(900, () => {
-                if (!this.over){
-                    this.player.setVisible(true);
-                    this.player.body.enable = true;
-                }
-            });
-        } else{
         }
     }
 
@@ -243,6 +231,7 @@ class Play extends Phaser.Scene{
         this.over = true;
         this.physics.pause();
         this.snapDustEffect(this.player,  0x4ee1ff);
+        this.cameras.main.shake(300, 0.05)
         this.player.setVisible(false);
 
         this.burst(this.player.x, this.player.y, 0x4ee1ff, 35, 60)
