@@ -138,6 +138,29 @@ class Play extends Phaser.Scene{
         }
     }
 
+    snapDustEffect(sprite,color){
+        const left = sprite.x - sprite.width /2;
+        const top = sprite.y - sprite.height /2;
+
+        for (let px = 0; px < sprite.width; px++){
+            for (let py = 0; py < sprite.height; py++){
+                const p = this.add.rectangle(left + px + 0.5, top + py + 0.5,1,1,  color)
+                this.tweens.add({
+                    targets: p,
+                    x: p.x + Phaser.Math.Between(12,45),
+                    y: p.y - Phaser.Math.Between(6, 35),
+                    alpha: 0,
+                    angle: Phaser.Math.Between(-90, 90),
+                    delay: px * 40 + Phaser.Math.Between(0,120),
+                    duration: Phaser.Math.Between(600, 1100),
+                    onComplete: () => {
+                        p.destroy()
+                    }
+                });
+            }
+        }
+    }
+
     togglePause(){
         if (this.over){
             return;
@@ -169,7 +192,7 @@ class Play extends Phaser.Scene{
     }
 
     shoot(){
-        if (this.over){
+        if (this.over || !this.player.visible){
             return;
         }
         this.bullets.create(this.player.x, this.player.y - 8, 'bullet').setVelocityY(-bulletSpeed);
@@ -194,14 +217,18 @@ class Play extends Phaser.Scene{
         this.lives--;
         this.showLives();
         this.cameras.main.shake(120, 0.01);
+
         if (this.lives <= 0){
             this.gameOver();
         } else if(hit){
-            this.burst(this.player.x, this.player.y,0x4ee1ff, 12, 25 );
+            this.snapDustEffect(this.player, 0x4ee1ff);
             this.player.setVisible(false);
-            this.time.delayedCall(250, () => {
+            this.player.body.enable = false;
+
+            this.time.delayedCall(900, () => {
                 if (!this.over){
                     this.player.setVisible(true);
+                    this.player.body.enable = true;
                 }
             });
         } else{
@@ -215,6 +242,9 @@ class Play extends Phaser.Scene{
     gameOver(){
         this.over = true;
         this.physics.pause();
+        this.snapDustEffect(this.player,  0x4ee1ff);
+        this.player.setVisible(false);
+
         this.burst(this.player.x, this.player.y, 0x4ee1ff, 35, 60)
         this.add.rectangle(0,0,w,h,0x000000, 0.6).setOrigin(0);
 
