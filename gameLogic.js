@@ -87,7 +87,7 @@ class Play extends Phaser.Scene{
 
         this.physics.add.overlap(this.player, this.enemies, (player, enemy) => {
             enemy.destroy();
-            this.loseLife();
+            this.loseLife(true);
         });
 
         const style = {
@@ -120,6 +120,22 @@ class Play extends Phaser.Scene{
             this.shoot()
         }});
         this.scheduleSpawn(600);
+    }
+
+    burst(x,y, color, count, dist){
+        for (let i =0; i< count; i++){
+            const p = this.add.rectangle(x,y, 2,2, color);
+            const angle = Math.random() * Math.PI * 2;
+            const d = Phaser.Math.Between(6, dist);
+            this.tweens.add({
+                targets:p ,
+                x: x + Math.cos(angle) * d,
+                y: y + Math.sin(angle) * d,
+                alpha: 0,
+                duration: Phaser.Math.Between(250, 450),
+                onComplete: () => p.destroy()
+            });
+        }
     }
 
     togglePause(){
@@ -171,7 +187,7 @@ class Play extends Phaser.Scene{
         });
     }
 
-    loseLife(){
+    loseLife(hit){
         if (this.over){
             return;
         }
@@ -180,6 +196,15 @@ class Play extends Phaser.Scene{
         this.cameras.main.shake(120, 0.01);
         if (this.lives <= 0){
             this.gameOver();
+        } else if(hit){
+            this.burst(this.player.x, this.player.y,0x4ee1ff, 12, 25 );
+            this.player.setVisible(false);
+            this.time.delayedCall(250, () => {
+                if (!this.over){
+                    this.player.setVisible(true);
+                }
+            });
+        } else{
         }
     }
 
@@ -190,6 +215,7 @@ class Play extends Phaser.Scene{
     gameOver(){
         this.over = true;
         this.physics.pause();
+        this.burst(this.player.x, this.player.y, 0x4ee1ff, 35, 60)
         this.add.rectangle(0,0,w,h,0x000000, 0.6).setOrigin(0);
 
         const style = {
@@ -228,7 +254,7 @@ class Play extends Phaser.Scene{
         this.enemies.getChildren().forEach((e) => {
             if (e.y > h + 8){
                 e.destroy();
-                this.loseLife();
+                this.loseLife(false);
             }
         });
     }
