@@ -1,6 +1,8 @@
 const w = 180;
 const h = 270;
 
+const bestScoreKey = 'voidlet-best';
+
 const totalLives = 3;
 const fireDelay = 260;
 const bulletSpeed = 260;
@@ -15,6 +17,22 @@ const sprites ={
     bullet:[2,5,  0xffe14d]
 };
 
+function loadBEST(){
+    try{
+        return Number(localStorage.getItem(bestScoreKey) || 0);
+    }
+
+    catch{
+        return 0;
+    }
+}
+
+function saveBest(score){
+    try{
+        localStorage.setItem(bestScoreKey, score);
+    }
+    catch{}
+}
 
 class Title extends Phaser.Scene{
     constructor() {
@@ -27,6 +45,11 @@ class Title extends Phaser.Scene{
             fontSize: '25px',
             fontStyle: 'bold',
             color: '#4ee1ff',
+        }).setOrigin(0.5);
+
+        this.add.text(w/2, h/2+40, 'best '+ loadBEST(),{
+            fontSize: '10px',
+            color: '#7f8cc9'
         }).setOrigin(0.5);
 
         const startText = this.add.text(w/2, h/2 + 20, 'tap to start', {
@@ -145,18 +168,26 @@ class Play extends Phaser.Scene{
         for (let px = 0; px < sprite.width; px++){
             for (let py = 0; py < sprite.height; py++){
                 const p = this.add.rectangle(left + px + 0.5, top + py + 0.5,1,1,  color)
+
+                const startDelay  = px*40 + Phaser.Math.Between(0,120);
+                const durs = Phaser.Math.Between(1200, 2000);
+                
                 this.tweens.add({
                     targets: p,
                     x: p.x + Phaser.Math.Between(12,45),
                     y: p.y - Phaser.Math.Between(6, 35),
-                    alpha: 0,
                     angle: Phaser.Math.Between(-90, 90),
-                    delay: px * 40 + Phaser.Math.Between(0,120),
-                    duration: Phaser.Math.Between(600, 1100),
-                    onComplete: () => {
-                        p.destroy()
-                    }
+                    delay: startDelay,
+                    duration: durs,
                 });
+
+                this.tweens.add({
+                    targets: p, alpha: 0, delay: startDelay + durs + 0.5,
+                    duration: durs * 0.5,
+                    onComplete: () => {
+                        p.destroy();
+                    }
+                })
             }
         }
     }
@@ -242,7 +273,19 @@ class Play extends Phaser.Scene{
         };
         this.add.text(w/2, h/2 -16, 'GAME OVER', {...style, color: '#ff4d8d'}).setOrigin(0.5);
         this.add.text(w/2, h/2 + 4, 'score ' + this.score, style).setOrigin(0.5);
-        this.add.text(w/2,h/2 + 30,  'tap to retry', {
+        
+        const previosScore = loadBEST();
+        const newScore = this.score > previosScore;
+
+        if (newScore){
+            saveBest(this.score);
+        }
+
+        this.add.text(w/2, h/2+20, newScore ? 'new best!' : 'best ' + previosScore, {
+            ...style, fontSize: '10px', color: '#ffe14d'
+        }).setOrigin(0.5)
+
+        this.add.text(w/2, h/2 + 42, 'tap to retry', {
             ...style, fontSize: '10px', color: '#7f8cc9'
         }).setOrigin(0.5);
 
