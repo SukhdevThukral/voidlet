@@ -14,7 +14,9 @@ const moveEase = 0.3;
 const sprites ={
     ship:[9, 8, 0x4ee1ff],
     enemy: [9, 8, 0xff4d8d],
-    bullet:[2,5,  0xffe14d]
+    bullet:[2,5,  0xffe14d],
+    zig: [9,8, 0xb06bff],
+    powerUp: [7,7, 0x59ff8a],
 };
 
 function loadBEST(){
@@ -82,6 +84,8 @@ class Play extends Phaser.Scene{
         this.over = false;
         this.paused = false;
         this.pauseUI = [];
+        this.powerUps = this.physics.add.group();
+        this.tripleUntil = 0;
 
         Object.entries(sprites).forEach(([key, [sw,sh,color]]) => {
             if(this.textures.exists(key)){
@@ -100,10 +104,19 @@ class Play extends Phaser.Scene{
 
         this.bullets = this.physics.add.group();
         this.enemies = this.physics.add.group();
+        
+        this.physics.add.overlap(this.player, this.powerUps, (player, p) => {
+            this.burst(p.x, p.y, sprites.powerUp[2], 6, 10);
+            p.destroy();
+            this.tripleUntil = this.time.now + 8000;
+        });
 
         this.physics.add.overlap(this.bullets, this.enemies, (bullet, enemy) => {
-            this.burst(enemy.x, enemy.y, sprites.enemy[2], 6, 10);
+            this.burst(enemy.x, enemy.y, enemy.zig ? sprites.zig[2] : sprites.enemy[2], 6, 10);
             bullet.destroy();
+            if (Math.random() < 0.1){
+                this.powerUps.create(enemy.x, enemy.y, 'powerUp').setVelocityY(40);
+            }
             enemy.destroy();
             this.score++;
             this.scoreText.setText(this.score);
@@ -227,7 +240,17 @@ class Play extends Phaser.Scene{
         if (this.over || !this.player.visible){
             return;
         }
-        this.bullets.create(this.player.x, this.player.y - 8, 'bullet').setVelocityY(-bulletSpeed);
+        const x = this.player.x;
+        const y = this.player.y;
+
+        if (this.time.now < this.tripleUntil){
+            this.bullets.create(x,y, 'bullet').setVelocity(-45, -bulletSpeed);
+            this.bullets.create(x,y, 'bullet').setVelocity(0, -bulletSpeed);
+
+            this.bullets.create(x,y, 'bullet').setVelocity(45, -bulletSpeed);
+        } else{
+            this.bullets.create(x,y, 'bullet').setVelocityY(-bulletSpeed);
+        }
     }
 
     scheduleSpawn(delay){
@@ -235,8 +258,14 @@ class Play extends Phaser.Scene{
             if (this.over){
                 return;
             }
-            const x = Phaser.Math.Between(8, w - 8);
-            this.enemies.create(x, -8, 'enemy').setVelocityY(enemySpeed);
+
+            const zig = this.score >= 8 && Math.random() < 0.3;
+            const x = zig?Phaser.Math.Between(30,w-30): Phaser.Math.Between(8, w-8);
+            const z = this.enemies.create(x, -8, zig? 'zig': 'enemy').setVelocityY(enemySpeed);
+            if (zig){
+                z.zig = true;
+                z.phase = 0;
+            }
 
             this.scheduleSpawn(Math.max(spawnMin, spawnDelay - this.score*6));
         });
@@ -308,7 +337,7 @@ class Play extends Phaser.Scene{
         });
     }
 
-    update(){
+    update(time, delta){
         if (this.over || this.paused){
             return;
         }
@@ -324,9 +353,23 @@ class Play extends Phaser.Scene{
         this.player.x +=  (this.targetX - this.player.x) * moveEase;
 
         this.bullets.getChildren().forEach((b) => {
-            if (b.y < -6) b.destroy();
+            if (b.y < -6 || b.x < -6 || b.x > w +6) {
+                b.destroy();
+            };
         });
+
+        this.powerUps.getChildren().forEach((p) => {
+            if(p.y > h + 8){
+                p.destroy();
+            }
+        });
+        
         this.enemies.getChildren().forEach((e) => {
+
+            if(e.zig){
+                e.phase += delta/300;
+                e.setVelocityX(Math.cos(e.phase)*70)
+            }
             if (e.y > h + 8){
                 e.destroy();
                 this.loseLife(false);
