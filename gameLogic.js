@@ -281,9 +281,21 @@ class Play extends Phaser.Scene{
             saveBest(this.score);
         }
 
-        this.add.text(w/2, h/2+20, newScore ? 'new best!' : 'best ' + previosScore, {
-            ...style, fontSize: '10px', color: '#ffe14d'
+        const bestestText = this.add.text(w/2, h/2+20, newScore ? 'new best!' : 'best ' + previosScore, {
+            ...style, fontSize: newScore ? '12px' : '10px', 
+            fontStyle: newScore ? 'bold' : 'normal',
+            color: newScore ? '#ffd700'  : '#7f8cc9'
         }).setOrigin(0.5)
+
+        if (newScore){
+            this.tweens.add({
+                targets: bestestText,
+                alpha: 0.15,
+                duration: 250,
+                yoyo: true,
+                repeat: -1
+            });
+        }
 
         this.add.text(w/2, h/2 + 42, 'tap to retry', {
             ...style, fontSize: '10px', color: '#7f8cc9'
