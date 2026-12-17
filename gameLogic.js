@@ -102,6 +102,7 @@ class Play extends Phaser.Scene{
         this.enemies = this.physics.add.group();
 
         this.physics.add.overlap(this.bullets, this.enemies, (bullet, enemy) => {
+            this.burst(enemy.x, enemy.y, sprites.enemy[2], 6, 10);
             bullet.destroy();
             enemy.destroy();
             this.score++;
