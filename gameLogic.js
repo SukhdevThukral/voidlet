@@ -62,10 +62,14 @@ class Play extends Phaser.Scene{
         });
 
         this.player = this.physics.add.image(w/2, h-24, 'ship');
+        this.player.body.setSize(8,8);
         this.targetX = this.player.x;
 
         this.bullets = this.physics.add.group();
         this.enemies = this.physics.add.group();
+
+        enemyShooting(this);
+        invincibleSetup(this);
         
         this.physics.add.overlap(this.player, this.powerUps, (player, p) => {
             this.burst(p.x, p.y, sprites.powerUp[2], 6, 10);
@@ -213,7 +217,7 @@ class Play extends Phaser.Scene{
                 this.scene.start('Draw');
             });
 
-            this.pauseUI = [dim, title, hint];
+            this.pauseUI = [dim, title, hint, modifyShipBtn];
         } else{
             this.physics.resume();
             this.time.paused = false;
@@ -229,7 +233,7 @@ class Play extends Phaser.Scene{
             return;
         }
         const x = this.player.x;
-        const y = this.player.y;
+        const y = this.player.y - 8;
 
         if (this.time.now < this.tripleUntil){
             this.bullets.create(x,y, 'bullet').setVelocity(-45, -bulletSpeed);
@@ -253,6 +257,7 @@ class Play extends Phaser.Scene{
             if (zig){
                 z.zig = true;
                 z.phase = 0;
+                shotTimer(z);
             }
 
             this.scheduleSpawn(Math.max(spawnMin, spawnDelay - this.score*6));
@@ -263,6 +268,13 @@ class Play extends Phaser.Scene{
         if (this.over){
             return;
         }
+        if (hit&& isInvincible(this)){
+            return;
+        }
+        if (hit){
+            startInvincible(this);
+        }
+
         this.lives--;
         this.showLives();
         this.cameras.main.shake(120, 0.01);
@@ -337,6 +349,7 @@ class Play extends Phaser.Scene{
         if (this.over || this.paused){
             return;
         }
+        updateInvicibility(this, delta);
 
         if (this.cursors.left.isDown){
             this.targetX -= 2.5;
@@ -365,12 +378,14 @@ class Play extends Phaser.Scene{
             if(e.zig){
                 e.phase += delta/300;
                 e.setVelocityX(Math.cos(e.phase)*70)
+                updateShooting(this, e, delta);
             }
             if (e.y > h + 8){
                 e.destroy();
                 this.loseLife(false);
             }
         });
+        cleanupBullets(this);
     }
 }
 
