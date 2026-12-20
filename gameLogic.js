@@ -141,9 +141,11 @@ class Play extends Phaser.Scene{
         this.input.on('pointermove', (p) => {
             this.targetX = p.x;
         });
-        this.input.on('pointerdown', (p) => {
+        this.input.on('pointerdown', (p, tappedObjects) => {
             if (this.paused){
-                this.togglePause()
+                if (tappedObjects.length === 0){
+                    this.togglePause()
+                }
                 return;
             }
             this.targetX = p.x;
@@ -234,6 +236,21 @@ class Play extends Phaser.Scene{
             const hint = this.add.text(w/2, h/2 + 14, 'esc / tap to resume', {
                 fontFamily: 'monospace', fontSize: '9px', color: '#d6341f'
             }).setOrigin(0.5).setDepth(51);
+
+            const modifyShipBtn = this.add.text(w/2,h/2 + 40, 'modify ship (restart)', {
+                fontFamily: 'monospace', fontSize: '10px', color: '#ffffff', backgroundColor: '#1212e6', padding: {
+                    x:4, 
+                    y:3
+                }
+            }).setOrigin(0.5).setDepth(51).setInteractive();
+
+
+            modifyShipBtn.on('pointerdown', ()=> {
+                this.time.paused = false;
+                this.physics.resume();
+                this.scene.start('Draw');
+            });
+
             this.pauseUI = [dim, title, hint];
         } else{
             this.physics.resume();
