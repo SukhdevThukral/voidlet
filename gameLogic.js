@@ -161,7 +161,8 @@ class Play extends Phaser.Scene{
 
     burst(x,y, color, count, dist){
         for (let i =0; i< count; i++){
-            const p = this.add.rectangle(x,y, 2,2, color);
+            const pieceColor = Array.isArray(color)?Phaser.Utils.Array.GetRandom(color) : color;
+            const p = this.add.rectangle(x,y, 2,2, pieceColor);
             const angle = Math.random() * Math.PI * 2;
             const d = Phaser.Math.Between(6, dist);
             this.tweens.add({
@@ -175,34 +176,42 @@ class Play extends Phaser.Scene{
         }
     }
 
-    snapDustEffect(sprite,color){
+    snapDustEffect(sprite,pixelColors){
         const left = sprite.x - sprite.width /2;
         const top = sprite.y - sprite.height /2;
 
-        for (let px = 0; px < sprite.width; px++){
-            for (let py = 0; py < sprite.height; py++){
-                const p = this.add.rectangle(left + px + 0.5, top + py + 0.5,1,1,  color)
-
-                const startDelay  = px*40 + Phaser.Math.Between(0,120);
-                const durs = Phaser.Math.Between(1200, 2000);
-                
-                this.tweens.add({
-                    targets: p,
-                    x: p.x + Phaser.Math.Between(12,45),
-                    y: p.y - Phaser.Math.Between(6, 35),
-                    angle: Phaser.Math.Between(-90, 90),
-                    delay: startDelay,
-                    duration: durs,
-                });
-
-                this.tweens.add({
-                    targets: p, alpha: 0, delay: startDelay + durs + 0.5,
-                    duration: durs * 0.5,
-                    onComplete: () => {
-                        p.destroy();
-                    }
-                })
+        for (let pixelIndex = 0; pixelIndex < pixelColors.length; pixelIndex++){
+            if (pixelColors[pixelIndex] === emptyPixel){
+                continue;
             }
+
+            const col = pixelIndex % gridNo;
+            const row = Math.floor(pixelIndex / gridNo);
+            const dustPixel = this.add.rectangle(
+                left + col + 0.5, top+ row + 0.5, 1,1, pixelColors[pixelIndex]
+            );
+
+            const startingDelay = col *25 + Phaser.Math.Between(0,120);
+            const driftDur = Phaser.Math.Between(1200, 2000);
+
+            this.tweens.add({
+                targets: dustPixel,
+                x: dustPixel.x + Phaser.Math.Between(12,45),
+                y: dustPixel.y - Phaser.Math.Between(6, 35),
+                angle: Phaser.Math.Between(-90, 90),
+                delay: startingDelay,
+                duration: driftDur,
+            });
+
+            this.tweens.add({
+                targets: dustPixel,
+                alpha: 0,
+                delay: startingDelay + driftDur + 0.5,
+                duration: driftDur * 0.5,
+                onComplete: ()=> {
+                    dustPixel.destroy();
+                }
+            });
         }
     }
 
@@ -291,11 +300,19 @@ class Play extends Phaser.Scene{
     gameOver(){
         this.over = true;
         this.physics.pause();
-        this.snapDustEffect(this.player,  0x4ee1ff);
+
+        const shipPixels = loadingSprite() || [];
+        const shipColors = shipPixels.filter((pixelColor) => 
+            pixelColor !== emptyPixel
+        );
+
+        this.snapDustEffect(this.player,  shipPixels);
+        
         this.cameras.main.shake(300, 0.05)
         this.player.setVisible(false);
 
-        this.burst(this.player.x, this.player.y, 0x4ee1ff, 35, 60)
+        this.burst(this.player.x, this.player.y, shipColors .length ? shipColors:  0x4ee1ff, 35, 60);
+
         this.add.rectangle(0,0,w,h,0x000000, 0.6).setOrigin(0);
 
         const style = {
