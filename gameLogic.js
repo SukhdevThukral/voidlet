@@ -396,5 +396,5 @@ new Phaser.Game({
             debug: false
         }
     },
-    scene: [Title, Play],
+    scene: [Draw, Title, Play],
 });
