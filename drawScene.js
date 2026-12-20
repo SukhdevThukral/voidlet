@@ -35,7 +35,7 @@ function shipTexture(scene, pixelColor){
             shipGraphics.fillRect(pixelIndex %  gridNo, Math.floor(pixelIndex / gridNo), 1,1);
         }
     });
-    shipGraphics.generateTexture('ship'. gridNo, gridNo);
+    shipGraphics.generateTexture('ship', gridNo, gridNo);
     shipGraphics.destroy();
 }
 
@@ -79,7 +79,7 @@ class Draw extends Phaser.Scene{
             const swatch = this.add.rectangle(paletteLeft + swatchIndex * (swatchSize + swatchGap), paletteTop, swatchSize, swatchSize, swatchColor).setOrigin(0).setInteractive();
             swatch.on('pointerdown', () => {
                 this.activeColor  = swatchColor;
-                this.highlightActive
+                this.highlightActive();
             });
             return swatch;
         });
