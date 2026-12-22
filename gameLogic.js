@@ -70,6 +70,7 @@ class Play extends Phaser.Scene{
 
         enemyShooting(this);
         invincibleSetup(this);
+        setupEscalation(this);
         
         this.physics.add.overlap(this.player, this.powerUps, (player, p) => {
             this.burst(p.x, p.y, sprites.powerUp[2], 6, 10);
@@ -86,6 +87,7 @@ class Play extends Phaser.Scene{
             enemy.destroy();
             this.score++;
             this.scoreText.setText(this.score);
+            registerKill(this);
         });
 
         this.physics.add.overlap(this.player, this.enemies, (player, enemy) => {
@@ -250,10 +252,14 @@ class Play extends Phaser.Scene{
             if (this.over){
                 return;
             }
+            if (this.waveBreak){
+                this.scheduleSpawn(200);
+                return;
+            }
 
-            const zig = this.score >= 8 && Math.random() < 0.3;
+            const zig = Math.random() < currentZigOdds(this.wave);
             const x = zig?Phaser.Math.Between(30,w-30): Phaser.Math.Between(8, w-8);
-            const z = this.enemies.create(x, -8, zig? 'zig': 'enemy').setVelocityY(enemySpeed);
+            const z = this.enemies.create(x, -8, zig? 'zig': 'enemy').setVelocityY(currentSpeed(this.wave));
             if (zig){
                 z.zig = true;
                 z.phase = 0;
