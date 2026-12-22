@@ -24,6 +24,20 @@ const sprites ={
     enemyBullet: [3,6, 0xff8a3d],
 };
 
+const firstWaveThresh = 15;
+const nextWaveAddition = 5;
+const waveBreaktime = 2200;
+const maxWave = 8;
+const speedWave = 4;
+const maxSpeed = 80;
+const zigWave = 2;
+const zigChance = 0.3;
+const zigChangeAdd = 0.05;
+const zigMax = 0.6;
+const spawnWaveCut = 60;
+const shotShrinkWave = 0.05;
+const shotFloor = 0.45
+
 function loadBEST(){
     try{
         return Number(localStorage.getItem(bestScoreKey) || 0);
