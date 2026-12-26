@@ -212,11 +212,11 @@ function updateBoss(scene,delta){
     boss.dodgeCooldown -= delta;
     if (boss.dodgeLeft>0){
         boss.dodgeLeft -= delta;
-        boss.x += boss.dodgeDirection * bossDodgeTime * sec;
+        boss.x += boss.dodgeDirection * bossDodge * sec;
     } else{
-        const incoming = boss.dodgeCooldown <= 0;
-        if (incoming){
-            boss.dodgeDirection = boss.x >= incoming.x ? 1:-1;
+        const threats = incomingShots(scene, boss);
+        if (threats && boss.dodgeCooldown <= 0){
+            boss.dodgeDirection = boss.x >= threats.x ? 1:-1;
             if (boss.x < 30){
                 boss.dodgeDirection = -1;
             }
@@ -228,13 +228,14 @@ function updateBoss(scene,delta){
             boss.dodgeCooldown = cooldownDodge;
         }
 
-        const step = bossMaxSpeed * bossPhaseSpeed[boss.phase] * sec;
+        const step = bossMaxSpeed * bossPhaseSpeed[boss.phase-1] * sec;
         boss.x += Phaser.Math.Clamp(scene.player.x - boss.x, -step, step);
     }
-    boss.x = Phaser.Math.Clamp(boss.x, 18, w-20);
+    boss.x = Phaser.Math.Clamp(boss.x, 18, w-18);
 
     boss.shotCountdown -= delta;
     if (boss.shotCountdown <= 0){
+        bossVolley(scene, boss);
         boss.shotCountdown = shotDelay[boss.phase - 1];
     }
 }
