@@ -77,6 +77,7 @@ const bossPhaseSpeed = [1,1.25,1.5];
 const bossDodge = 110;
 const bossDodgeTime = 220;
 const bossBulletSpeed = 110;
+const bossMaxSpeed = 60;
 const cooldownDodge = 700;
 const shotDelay = [1100, 900,700];
 const bossPoints = 50; 
