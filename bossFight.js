@@ -1,6 +1,6 @@
 function redBanner(scene, label, finalScale, holdTime){
     const banner = scene.add.text(w/2, h/2 - 30, label, {
-        fontFamily: 'monospace', fontSize: '10px', fontStyle: 'bold', color: '##ff2a2a'
+        fontFamily: 'monospace', fontSize: '10px', fontStyle: 'bold', color: '#ff2a2a'
     }).setOrigin(0.5).setDepth(40).setScale(0.5);
 
     scene.tweens.add({
@@ -78,8 +78,8 @@ function spawnBoss(scene){
     scene.boss = boss;
     boss.playerVelocityX = 0;
 
-    scene.bossBarBack = scene.add.rectange(w/2 - bossBarWidth/2,20, bossBarWidth,4, 0x331111).setOrigin(0,0.5).setDepth(30);
-    scene.bossBarFill = scene.add.rectange(w/2 - bossBarWidth/2,20, bossBarWidth,4, 0xff2a2a).setOrigin(0,0.5).setDepth(31);
+    scene.bossBarBack = scene.add.rectangle(w/2 - barWidth/2,20, barWidth,4, 0x331111).setOrigin(0,0.5).setDepth(30);
+    scene.bossBarFill = scene.add.rectangle(w/2 - barWidth/2,20, barWidth,4, 0xff2a2a).setOrigin(0,0.5).setDepth(31);
 
     scene.bossCollide = scene.physics.add.overlap(boss, scene.bullets, (bossSprite, bullet) => {
         hitBoss(scene, bossSprite, bullet);
@@ -100,7 +100,7 @@ function hitBoss(scene, boss, bullet){
             boss.setAlpha(1);
         }
     });
-    scene.bossBarFill.width = bossBarWidth * Math.max(0, boss.health / boss.maxHealth);
+    scene.bossBarFill.width = barWidth * Math.max(0, boss.health / boss.maxHealth);
 
     if (boss.health <= 0){
         defeatBoss(scene);
@@ -109,9 +109,9 @@ function hitBoss(scene, boss, bullet){
 
 function defeatBoss(scene){
     const boss = scene.boss;
-    const bossColors = (loadingSprite(bossStorageKey) || []).filter((pixelColor) => {
+    const bossColors = (loadingSprite(bossStorageKey) || []).filter((pixelColor) => 
         pixelColor !== emptyPixel
-    });
+    );
 
     scene.burst(boss.x, boss.y, bossColors.length ? bossColors :0xff2a2a, 50,80);
 
@@ -133,5 +133,110 @@ function defeatBoss(scene){
         scene.showLives();
     }
 
-    startWaveBreak(scene,  scene.wav + 1);
+    startWaveBreak(scene,  scene.wave + 1);
+}
+
+function bossLearn(scene, boss, delta){
+    const sec = delta / 1000;
+    const instVel = (scene.player.x - boss.lastPlayerX)/sec;
+    boss.playerVelocityX = boss.playerVelocityX*0.9 + instVel * 0.1;
+    boss.lastPlayerX = scene.player.x;
+}
+
+function bossPhase(scene, boss){
+    const ratio = boss.health/boss.maxHealth;
+
+    const newPhase = ratio>0.65 ? 1: (ratio > 0.35 ? 2: 3);
+    if (newPhase === boss.phase){
+        return;
+    }
+    boss.phase = newPhase;
+    scene.cameras.main.shake(200, 0.015);
+
+    scene.burst(boss.x, boss.y,0xff2a2a,  12,30);
+}
+
+function incomingShots(scene, boss){
+    return scene.bullets.getChildren().find((bullet) => {
+        const belowBoss =  bullet.y > boss.y;
+        const alignedBoss = Math.abs(bullet.x - boss.x) < 14;
+        const closeBoss = bullet.y - boss.y < 80;
+        return belowBoss && closeBoss && alignedBoss;
+    });
+}
+
+function bossAim(scene,boss, targetX, targetY, spread){
+    const angle = Math.atan2(targetY - boss.y, targetX - boss.x) + spread;
+    const bullet = scene.enemyBullets.create(boss.x, boss.y + 14, 'enemyBullet');
+
+    bullet.setVelocity(Math.cos(angle) * bossBulletSpeed, Math.sin(angle) * bossBulletSpeed);
+}
+
+function bossVolley(scene, boss){
+    const player = scene.player;
+    const travelSec = Math.max(0.2, (player.y - boss.y) / bossBulletSpeed);
+    const lead = Phaser.Math.Clamp(boss.playerVelocityX * travelSec, -40, 40);
+    const predictionX = Phaser.Math.Clamp(player.x + lead, 6, w-6);
+    
+    bossAim(scene, boss, predictionX, player.y, 0);
+
+    if (boss.phase >= 2){
+        bossAim(scene, boss, predictionX, player.y, -0.3);
+        bossAim(scene, boss, predictionX, player.y, 0.3);
+    }
+    if (boss.phase >= 3){
+        bossAim(scene, boss, predictionX, player.y, -0.6);
+        bossAim(scene, boss, predictionX, player.y, 0.6);
+    }
+}
+
+function updateBoss(scene,delta){
+    const boss = scene.boss;
+    if (!boss || !boss.active){
+        return;
+    }
+
+    const sec = delta/1000;
+
+    if (!boss.arrived){
+        boss.y += bossEntersPEED * sec;
+        if (boss.y >= bossTopY){
+            boss.y = bossTopY;
+            boss.arrived = true;
+        }
+        return;
+    }
+
+    bossLearn(scene, boss, delta);
+    bossPhase(scene, boss);
+    boss.y = bossTopY + Math.sin(scene.time.now/450) * 3;
+
+    boss.dodgeCooldown -= delta;
+    if (boss.dodgeLeft>0){
+        boss.dodgeLeft -= delta;
+        boss.x += boss.dodgeDirection * bossDodgeTime * sec;
+    } else{
+        const incoming = boss.dodgeCooldown <= 0;
+        if (incoming){
+            boss.dodgeDirection = boss.x >= incoming.x ? 1:-1;
+            if (boss.x < 30){
+                boss.dodgeDirection = -1;
+            }
+
+            if(boss.x > w - 30) {
+                boss.dodgeDirection = -1;
+            }
+            boss.dodgeLeft = bossDodgeTime;
+            boss.dodgeCooldown = cooldownDodge;
+        }
+
+        const step = bossMaxSpeed * bossPhaseSpeed[boss.phase] * sec;
+        boss.x += Phaser.Math.Clamp(scene.player.x - boss.x, -step, step);
+    }
+    boss.x = Phaser.Math.Clamp(boss.x, 18, w-20);
+
+    boss.shotCountdown -= delta;
+    if (boss.shotCountdown <= 0){
+        boss.shotCountdown = shotDelay[boss.phase - 1];
+    }
 }
