@@ -49,7 +49,7 @@ function startWaveBreak(scene, nextWave){
     scene.killWave = 0;
 
     [...scene.enemies.getChildren()].forEach((enemy) => {
-        scene.burst(enemy.x, enemy.y, enemy.zig ? sprites.zig[2] : sprites.enemy[2],6, 10);
+        scene.burst(enemy.x, enemy.y, enemyColor(enemy),6, 10);
         enemy.destroy();
     });
 
@@ -63,10 +63,18 @@ function startWaveBreak(scene, nextWave){
     });
 }
 
-function setupEscalation(scene){
-    scene.wave =1;
+function setupEscalation(scene, run){
+    scene.wave = 1;
     scene.killWave = 0;
     scene.waveBreak = false;
+
+    scene.boss = null;
+
+    if(run && run.bossNext){
+        scene.wave = run.wave;
+        bossStart(scene);
+        return;
+    }
     startWaveBreak(scene, 1);
 }
 
@@ -78,6 +86,10 @@ function registerKill(scene){
     scene.killWave++;
 
     if (scene.killWave >= killClearance(scene.wave)){
+        if (scene.wave % bossWave === 0){
+            BossDesg(scene);
+            return;
+        }
         startWaveBreak(scene, scene.wave + 1);
     }
 }
