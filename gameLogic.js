@@ -30,7 +30,7 @@ class Title extends Phaser.Scene{
             }
         });
 
-        const start = () => this.scene.start('Play');
+        const start = () => this.scene.start('Draw');
         this.input.once('pointerdown', start);
         this.input.keyboard.once('keydown-SPACE', start);
         this.input.keyboard.once('keydown-ENTER', start);
@@ -263,10 +263,10 @@ class Play extends Phaser.Scene{
             if (zig){
                 z.zig = true;
                 z.phase = 0;
-                shotTimer(z);
+                shotTimer(this, z);
             }
 
-            this.scheduleSpawn(Math.max(spawnMin, spawnDelay - this.score*6));
+            this.scheduleSpawn(currentSpawnDelay(this.wave));
         });
     }
 
@@ -413,5 +413,5 @@ new Phaser.Game({
             debug: false
         }
     },
-    scene: [Draw, Title, Play],
+    scene: [Title, Draw, Play],
 });
