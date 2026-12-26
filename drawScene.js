@@ -5,9 +5,9 @@ const createdSprite = 'voidlet-sprite';
 const palette = [0xffffff, 0x4ee1ff, 0xff4d8d, 0xffe14d, 0x59ff8a, 0xb06bff, 0xff8a3d, 0x7f8cc9];
 
 
-function loadingSprite(){
+function loadingSprite(storageKey = createdSprite){
     try{
-        const savedPixs = JSON.parse(localStorage.getItem(createdSprite));
+        const savedPixs = JSON.parse(localStorage.getItem(storageKey));
         if (Array.isArray(savedPixs) && savedPixs.length === gridNo * gridNo){
             return savedPixs;
         }
@@ -16,26 +16,26 @@ function loadingSprite(){
     return null;
 }
 
-function savingSprite(pixelColor){
+function savingSprite(pixelColor, storageKey = createdSprite){
     try{
-        localStorage.setItem(createdSprite, JSON.stringify(pixelColor));
+        localStorage.setItem(storageKey, JSON.stringify(pixelColor));
     }
     catch{}
 }
 
-function shipTexture(scene, pixelColor){
-    if (scene.textures.exists('ship')){
-        scene.textures.remove('ship');
+function shipTexture(scene, pixelColor, textureName = 'ship'){
+    if (scene.textures.exists(textureName)){
+        scene.textures.remove(textureName);
     }
 
     const shipGraphics = scene.make.graphics({add: false});
-    pixelColor.forEach((pixelColor, pixelIndex) => {
-        if (pixelColor  !== emptyPixel){
-            shipGraphics.fillStyle(pixelColor);
+    pixelColor.forEach((color, pixelIndex) => {
+        if (color  !== emptyPixel){
+            shipGraphics.fillStyle(color);
             shipGraphics.fillRect(pixelIndex %  gridNo, Math.floor(pixelIndex / gridNo), 1,1);
         }
     });
-    shipGraphics.generateTexture('ship', gridNo, gridNo);
+    shipGraphics.generateTexture(textureName, gridNo, gridNo);
     shipGraphics.destroy();
 }
 
@@ -45,8 +45,17 @@ class Draw extends Phaser.Scene{
         super('Draw');
     }
 
+    init(data){
+        this.mode = data && data.mode?data.mode :'ship';
+        this.run = data && data.run ? data.run : null;
+    }
+
     create(){
-        this.pixelColor = loadingSprite() || new Array(gridNo * gridNo).fill(emptyPixel);
+        const bossPres = this.mode === 'boss';
+        const storageKey = bossPres?bossStorageKey : createdSprite;
+        const textureName  = bossPres ? 'boss' : 'ship';
+
+        this.pixelColor = loadingSprite(storageKey) || (bossPres ? loadingSprite(): null) || new Array(gridNo * gridNo).fill(emptyPixel);
         this.activeColor = palette[1];
         this.mirrorOn = true;
         this.cellRects = [];
@@ -54,8 +63,8 @@ class Draw extends Phaser.Scene{
         const gridLeft = (w- gridNo * cellSize) / 2;
         const gridTop = 26;
 
-        this.add.text(w/2, 12, 'DRAW YOUR SPACESHIT', {
-            fontFamily: 'monospace', fontSize: '10px', fontStyle: 'bold', color: '#4ee1ff'
+        this.add.text(w/2, 12, bossPres ? 'DESIGN YOUR BOSS' : 'DRAW YOUR SPACESHIT', {
+            fontFamily: 'monospace', fontSize: '10px', fontStyle: 'bold', color: bossPres ? '#ff2a2a' : '#4ee1ff'
         }).setOrigin(0.5);
 
         for (let pixelIndex = 0; pixelIndex < this.pixelColor.length; pixelIndex++){
@@ -113,7 +122,7 @@ class Draw extends Phaser.Scene{
             this.cellRects.forEach((cellRect, pixelIndex) => this.redraw(pixelIndex));
         });
 
-        this.hintText = this.add.text(w/2, 250, 'tap / drag to paint', {
+        this.hintText = this.add.text(w/2, 250, bossPres ? 'you gotta fight this bigman' : 'tap / drag to paint', {
             fontFamily: 'monospace', fontSize: '10px', color: '#7f8cc9'
         }).setOrigin(0.5);
 
@@ -123,12 +132,21 @@ class Draw extends Phaser.Scene{
                 this.hintText.setText('draw something!').setColor('#ff4d8d');
                 return;
             }
-            savingSprite(this.pixelColor);
-            shipTexture(this, this.pixelColor);
-            this.scene.start('Play')
+            savingSprite(this.pixelColor, storageKey);
+            shipTexture(this, this.pixelColor, textureName);
+
+            if(bossPres){
+                this.scene.start('Play', {
+                    run: {
+                        ...this.run, bossNext: true
+                    }
+                });
+            } else{
+                this.scene.start('Play');
+            }
         };
 
-        makeBtn(w/2, 220, 'PLAY', startGame).setFontSize('15px').setColor('#59ff8a')
+        makeBtn(w/2, 220, bossPres ? 'FIGHT' : 'PLAY', startGame).setFontSize('15px').setColor('#59ff8a')
         this.input.keyboard.on('keydown-ENTER', startGame);
 
         const paintPointer = (pointer) => {
