@@ -16,12 +16,21 @@ const enemyBulletSpeed = 90;
 const enemyShotMin = 1500;
 const enemyShotMax = 2800;
 
+const heavyHealth = 3;
+const heavyWave = 3;
+const heavyChance = 0.1;
+const heavyChanceAdd = 0.02;
+const heavyMax = 0.25;
+const heavySpeed = 0.6;
+const heavyPoints = 2;
+
 const sprites ={
     enemy: [9, 8, 0xff4d8d],
     bullet:[2,5,  0xffe14d],
     zig: [9,8, 0xb06bff],
     powerUp: [7,7, 0x59ff8a],
     enemyBullet: [3,6, 0xff8a3d],
+    heavy: [14,12, 0xc8d0ff],
 };
 
 const firstWaveThresh = 15;
