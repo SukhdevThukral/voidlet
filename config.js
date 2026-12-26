@@ -68,7 +68,7 @@ function saveBest(score){
 
 const bossWave = 4;
 const bossStorageKey = 'voidlet-boss';
-const bossScal = 2;
+const bossScale = 2;
 const bossHealth = 60;
 const bossHealthFight = 30;
 const bossTopY = 40;
