@@ -79,13 +79,17 @@ class Play extends Phaser.Scene{
         });
 
         this.physics.add.overlap(this.bullets, this.enemies, (bullet, enemy) => {
-            this.burst(enemy.x, enemy.y, enemy.zig ? sprites.zig[2] : sprites.enemy[2], 6, 10);
             bullet.destroy();
-            if (Math.random() < 0.1){
+            if (enemy.heavy  && heavySurvival(this,enemy)){
+                return;
+            }
+
+            this.burst(enemy.x, enemy.y, enemyColor(enemy), 6, 10);
+            if (enemy.heavy || Math.random() < 0.1){
                 this.powerUps.create(enemy.x, enemy.y, 'powerUp').setVelocityY(40);
             }
             enemy.destroy();
-            this.score++;
+            this.score += enemy.heavy?heavyPoints:1;
             this.scoreText.setText(this.score);
             registerKill(this);
         });
@@ -257,13 +261,21 @@ class Play extends Phaser.Scene{
                 return;
             }
 
-            const zig = Math.random() < currentZigOdds(this.wave);
-            const x = zig?Phaser.Math.Between(30,w-30): Phaser.Math.Between(8, w-8);
-            const z = this.enemies.create(x, -8, zig? 'zig': 'enemy').setVelocityY(currentSpeed(this.wave));
+            const isHeavy = Math.random() < currentHeavyOdds(this.wave);
+            const zig = !isHeavy && Math.random() < currentZigOdds(this.wave);
+
+            const texture = isHeavy ? 'heavy': (zig ? 'zig' : 'enemy');
+            const x = zig?Phaser.Math.Between(30,w-30): Phaser.Math.Between(10, w-10);
+            const fallSpeed = isHeavy? currentSpeed(this.wave) * heavySpeed : currentSpeed(this.wave);
+            const z = this.enemies.create(x, -10, texture).setVelocityY(fallSpeed);
+
             if (zig){
                 z.zig = true;
                 z.phase = 0;
                 shotTimer(this, z);
+            }
+            if (isHeavy){
+                giveHealth(z);
             }
 
             this.scheduleSpawn(currentSpawnDelay(this.wave));
