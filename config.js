@@ -63,3 +63,21 @@ function saveBest(score){
     }
     catch{}
 }
+
+//boss fight consts
+
+const bossWave = 4;
+const bossStorageKey = 'voidlet-boss';
+const bossScal = 2;
+const bossHealth = 60;
+const bossHealthFight = 30;
+const bossTopY = 40;
+const bossEntersPEED = 60;
+const bossPhaseSpeed = [1,1.25,1.5];
+const bossDodge = 110;
+const bossDodgeTime = 220;
+const bossBulletSpeed = 110;
+const cooldownDodge = 700;
+const shotDelay = [1100, 900,700];
+const bossPoints = 50; 
+const barWidth = 90;
