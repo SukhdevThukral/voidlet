@@ -7,8 +7,8 @@ function enemyShooting(scene){
     });
 }
 
-function shotTimer(enemy){
-    enemy.shotCountdown = Phaser.Math.Between(enemyShotMin, enemyShotMax);
+function shotTimer(scene, enemy){
+    enemy.shotCountdown = currentShotDelay(scene.wave);
 }
 
 function updateShooting(scene, enemy, delta){
@@ -20,12 +20,13 @@ function updateShooting(scene, enemy, delta){
     }
 
     scene.enemyBullets.create(enemy.x, enemy.y + 6, 'enemyBullet').setVelocityY(enemyBulletSpeed);
-    shotTimer(enemy);
+    shotTimer(scene, enemy);
 }
 
 function cleanupBullets(scene){
     scene.enemyBullets.getChildren().forEach((enemyBullet) => {
-        if (enemyBullet.y > h + 6){
+        const offScreen =  enemyBullet.y > h + 6 || enemyBullet.y < -6 || enemyBullet.x < -6 || enemyBullet.x > w +6;
+        if (offScreen){
             enemyBullet.destroy();
         }
     });
