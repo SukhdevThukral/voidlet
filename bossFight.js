@@ -73,8 +73,6 @@ function spawnBoss(scene){
     boss.dodgeLeft = 0;
     boss.dodgeDirection = 1;
     boss.lastPlayerX = scene.player.x;
-
-    boss.zoneTime = [0, 0,0];
     scene.boss = boss;
     boss.playerVelocityX = 0;
 
