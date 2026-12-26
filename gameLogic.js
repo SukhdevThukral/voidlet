@@ -40,7 +40,13 @@ class Title extends Phaser.Scene{
 class Play extends Phaser.Scene{
     constructor(){super('Play');}
 
+    init(data){
+        this.incomingRun = data && data.run ? data.run: null;
+    }
+
     create(){
+        this.score = this.incomingRun ? this.incomingRun.score : 0;
+        this.lives = this.incomingRun ? this.incomingRun.lives :  totalLives;
         this.score = 0;
         this.lives = totalLives;
         this.over = false;
@@ -70,7 +76,7 @@ class Play extends Phaser.Scene{
 
         enemyShooting(this);
         invincibleSetup(this);
-        setupEscalation(this);
+        setupEscalation(this, this.incomingRun);
         
         this.physics.add.overlap(this.player, this.powerUps, (player, p) => {
             this.burst(p.x, p.y, sprites.powerUp[2], 6, 10);
@@ -103,7 +109,7 @@ class Play extends Phaser.Scene{
             fontFamily: 'monospace', fontSize: '10px', color: '#ffffff'
         };
 
-        this.scoreText = this.add.text(4, 3, '0', style);
+        this.scoreText = this.add.text(4, 3, String(this.score), style);
         this.livesText = this.add.text(w-4, 3, '', {
             ...style, color: '#ff4d8d'
         }).setOrigin(1,0);
@@ -404,6 +410,7 @@ class Play extends Phaser.Scene{
             }
         });
         cleanupBullets(this);
+        updateBoss(this, delta);
     }
 }
 
