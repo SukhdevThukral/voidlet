@@ -132,4 +132,6 @@ function defeatBoss(scene){
         scene.lives++;
         scene.showLives();
     }
+
+    startWaveBreak(scene,  scene.wav + 1);
 }
