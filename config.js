@@ -82,3 +82,5 @@ const cooldownDodge = 700;
 const shotDelay = [1400,1150,950];
 const bossPoints = 50; 
 const barWidth = 90;
+const barHeight = 8;
+const barY = 26;
