@@ -76,9 +76,9 @@ function spawnBoss(scene){
     scene.boss = boss;
     boss.playerVelocityX = 0;
 
-    scene.bossBarBack = scene.add.rectangle(w/2 - barWidth/2,20, barWidth,4, 0x331111).setOrigin(0,0.5).setDepth(30);
-    scene.bossBarFill = scene.add.rectangle(w/2 - barWidth/2,20, barWidth,4, 0xff2a2a).setOrigin(0,0.5).setDepth(31);
-    scene.bossBarLabel = scene.add.text(w/2 - barWidth/2, barY - barHeight/2, 'HP', {
+    scene.bossBarBack = scene.add.rectangle(w/2 - barWidth/2,barY, barWidth, barHeight, 0x331111).setOrigin(0,0.5).setDepth(30);
+    scene.bossBarFill = scene.add.rectangle(w/2 - barWidth/2,barY, barWidth, barHeight, 0xff2a2a).setOrigin(0,0.5).setDepth(31);
+    scene.bossBarLabel = scene.add.text(w/2 - barWidth/2, barY - barHeight/2 - 1, 'HP', {
         fontFamily: 'monospace', fontSize: '8px', fontStyle: 'bold', color: '#ff2a2a'
     }).setOrigin(0,1).setDepth(31);
 
@@ -89,7 +89,7 @@ function spawnBoss(scene){
 
 function hitBoss(scene, boss, bullet){
     bullet.destroy();
-    if (!boss.arrived){
+    if (!boss.active || !boss.arrived){
         return;
     }
 
@@ -182,7 +182,7 @@ function bossVolley(scene, boss){
     
     bossAim(scene, boss, predictionX, player.y, 0);
 
-    if (boss.phase >= 2){
+    if (boss.phase === 2){
         bossAim(scene, boss, predictionX, player.y, -0.25);
         bossAim(scene, boss, predictionX, player.y, 0.25);
     }
@@ -222,7 +222,7 @@ function updateBoss(scene,delta){
         if (threats && boss.dodgeCooldown <= 0){
             boss.dodgeDirection = boss.x >= threats.x ? 1:-1;
             if (boss.x < 30){
-                boss.dodgeDirection = -1;
+                boss.dodgeDirection = 1;
             }
 
             if(boss.x > w - 30) {
