@@ -52,7 +52,7 @@ function BossDesg(scene){
 
 function bossStart(scene){
     scene.waveBreak = true;
-    redBanner(scene, 'BOSS', 3, 1800);
+    redBanner(scene, 'BOSS INCOMING!', 2, 1800);
     scene.time.delayedCall(1800, () => {
         spawnBoss(scene);
     });
@@ -78,6 +78,9 @@ function spawnBoss(scene){
 
     scene.bossBarBack = scene.add.rectangle(w/2 - barWidth/2,20, barWidth,4, 0x331111).setOrigin(0,0.5).setDepth(30);
     scene.bossBarFill = scene.add.rectangle(w/2 - barWidth/2,20, barWidth,4, 0xff2a2a).setOrigin(0,0.5).setDepth(31);
+    scene.bossBarLabel = scene.add.text(w/2 - barWidth/2, barY - barHeight/2, 'HP', {
+        fontFamily: 'monospace', fontSize: '8px', fontStyle: 'bold', color: '#ff2a2a'
+    }).setOrigin(0,1).setDepth(31);
 
     scene.bossCollide = scene.physics.add.overlap(boss, scene.bullets, (bossSprite, bullet) => {
         hitBoss(scene, bossSprite, bullet);
@@ -98,7 +101,7 @@ function hitBoss(scene, boss, bullet){
             boss.setAlpha(1);
         }
     });
-    scene.bossBarFill.width = barWidth * Math.max(0, boss.health / boss.maxHealth);
+    scene.bossBarFill.setSize(barWidth * Math.max(0, boss.health / boss.maxHealth), barHeight);
 
     if (boss.health <= 0){
         defeatBoss(scene);
@@ -118,6 +121,7 @@ function defeatBoss(scene){
     boss.destroy()
     scene.bossBarBack.destroy();
     scene.bossBarFill.destroy();
+    scene.bossBarLabel.destroy();
     scene.boss = null;
 
     [...scene.enemyBullets.getChildren()].forEach((enemyBullet) => {
@@ -179,12 +183,12 @@ function bossVolley(scene, boss){
     bossAim(scene, boss, predictionX, player.y, 0);
 
     if (boss.phase >= 2){
-        bossAim(scene, boss, predictionX, player.y, -0.3);
-        bossAim(scene, boss, predictionX, player.y, 0.3);
+        bossAim(scene, boss, predictionX, player.y, -0.25);
+        bossAim(scene, boss, predictionX, player.y, 0.25);
     }
     if (boss.phase >= 3){
-        bossAim(scene, boss, predictionX, player.y, -0.6);
-        bossAim(scene, boss, predictionX, player.y, 0.6);
+        bossAim(scene, boss, predictionX, player.y, -0.4);
+        bossAim(scene, boss, predictionX, player.y, 0.4);
     }
 }
 
