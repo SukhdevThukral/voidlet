@@ -29,10 +29,16 @@ const sprites ={
     bullet:[2,5,  0xffe14d],
     zig: [9,8, 0xb06bff],
     powerUp: [7,7, 0x59ff8a],
+    heart: [8,8, 0xff3355],
     enemyBullet: [3,6, 0xff8a3d],
     heavy: [14,12, 0xc8d0ff],
 };
 
+const tripleChance = 0.04;
+const tripleHeavyChance = 0.35;
+const heartOdds = 0.02;
+const heartHeavyOdds = 0.15;
+const tripleDuration = 8000;
 const firstWaveThresh = 15;
 const nextWaveAddition = 5;
 const waveBreaktime = 2200;
