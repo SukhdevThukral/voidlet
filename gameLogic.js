@@ -30,7 +30,7 @@ class Title extends Phaser.Scene{
             }
         });
 
-        const start = () => this.scene.start('Draw');
+        const start = () => this.scene.start('Name');
         this.input.once('pointerdown', start);
         this.input.keyboard.once('keydown-SPACE', start);
         this.input.keyboard.once('keydown-ENTER', start);
@@ -423,5 +423,8 @@ new Phaser.Game({
             debug: false
         }
     },
-    scene: [Title, Draw, Play],
+    dom: {
+        createContainer: true
+    },
+    scene: [Title, Name, Draw, Play],
 });
