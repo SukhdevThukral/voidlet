@@ -47,13 +47,10 @@ class Play extends Phaser.Scene{
     create(){
         this.score = this.incomingRun ? this.incomingRun.score : 0;
         this.lives = this.incomingRun ? this.incomingRun.lives :  totalLives;
-        this.score = 0;
-        this.lives = totalLives;
         this.over = false;
         this.paused = false;
         this.pauseUI = [];
         this.powerUps = this.physics.add.group();
-        this.tripleUntil = 0;
 
         Object.entries(sprites).forEach(([key, [sw,sh,color]]) => {
             if(this.textures.exists(key)){
@@ -76,12 +73,11 @@ class Play extends Phaser.Scene{
 
         enemyShooting(this);
         invincibleSetup(this);
+        powerUp(this);
         setupEscalation(this, this.incomingRun);
         
         this.physics.add.overlap(this.player, this.powerUps, (player, p) => {
-            this.burst(p.x, p.y, sprites.powerUp[2], 6, 10);
-            p.destroy();
-            this.tripleUntil = this.time.now + 8000;
+            collectPick(this, p);
         });
 
         this.physics.add.overlap(this.bullets, this.enemies, (bullet, enemy) => {
@@ -91,9 +87,12 @@ class Play extends Phaser.Scene{
             }
 
             this.burst(enemy.x, enemy.y, enemyColor(enemy), 6, 10);
-            if (enemy.heavy || Math.random() < 0.1){
-                this.powerUps.create(enemy.x, enemy.y, 'powerUp').setVelocityY(40);
+
+            const drop = rollDrop(this, enemy);
+            if (drop){
+                dropPickup(this, enemy.x, enemy.y, drop);
             }
+
             enemy.destroy();
             this.score += enemy.heavy?heavyPoints:1;
             this.scoreText.setText(this.score);
@@ -244,17 +243,8 @@ class Play extends Phaser.Scene{
         if (this.over || !this.player.visible){
             return;
         }
-        const x = this.player.x;
-        const y = this.player.y - 8;
-
-        if (this.time.now < this.tripleUntil){
-            this.bullets.create(x,y, 'bullet').setVelocity(-45, -bulletSpeed);
-            this.bullets.create(x,y, 'bullet').setVelocity(0, -bulletSpeed);
-
-            this.bullets.create(x,y, 'bullet').setVelocity(45, -bulletSpeed);
-        } else{
-            this.bullets.create(x,y, 'bullet').setVelocityY(-bulletSpeed);
-        }
+        fireBullets(this);
+        
     }
 
     scheduleSpawn(delay){
@@ -364,8 +354,8 @@ class Play extends Phaser.Scene{
         }).setOrigin(0.5);
 
         this.time.delayedCall(400, () => {
-            this.input.once('pointerdown', ()=> this.scene.restart());
-            this.input.keyboard.once('keydown-SPACE', ()=> this.scene.restart());
+            this.input.once('pointerdown', ()=> this.scene.restart({}));
+            this.input.keyboard.once('keydown-SPACE', ()=> this.scene.restart({}));
         });
     }
 
@@ -374,6 +364,7 @@ class Play extends Phaser.Scene{
             return;
         }
         updateInvicibility(this, delta);
+        updatePowerUp(this, delta);
 
         if (this.cursors.left.isDown){
             this.targetX -= 2.5;
