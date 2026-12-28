@@ -3,7 +3,7 @@ class Title extends Phaser.Scene{
         super('Title')
     }
     preload(){
-        this.load.image('logo', 'assets/gameLogo.png')
+        this.load.image('logo', 'assets/gameLogo.png');
     }
 
     create(){
@@ -43,7 +43,8 @@ class Play extends Phaser.Scene{
     constructor(){super('Play');}
 
     preload(){
-        this.load.image('powerUp', 'assets/triple.png')
+        this.load.image('powerUp', 'assets/triple.png'); 
+        this.load.image('heart', 'assets/hearts.png');
     }
 
     init(data){
@@ -115,9 +116,7 @@ class Play extends Phaser.Scene{
         };
 
         this.scoreText = this.add.text(4, 3, String(this.score), style);
-        this.livesText = this.add.text(w-4, 3, '', {
-            ...style, color: '#ff4d8d'
-        }).setOrigin(1,0);
+        this.lifeIcons = [];
 
         this.showLives();
 
@@ -305,7 +304,15 @@ class Play extends Phaser.Scene{
     }
 
     showLives(){
-        this.livesText.setText('❤'.repeat(Math.max(0, this.lives)));
+        this.lifeIcons.forEach((icon) => {
+            icon.destroy();
+        });
+        this.lifeIcons = [];
+
+        for (let i =0; i< this.lives; i++){
+            const icons = this.add.image(w-4-i * 13, 3, 'heart').setOrigin(1,0);
+            this.lifeIcons.push(icons);
+        }
     }
 
     gameOver(){
