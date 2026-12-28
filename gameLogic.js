@@ -42,6 +42,10 @@ class Title extends Phaser.Scene{
 class Play extends Phaser.Scene{
     constructor(){super('Play');}
 
+    preload(){
+        this.load.image('powerUp', 'assets/triple.png')
+    }
+
     init(data){
         this.incomingRun = data && data.run ? data.run: null;
     }
