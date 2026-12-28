@@ -2,14 +2,16 @@ class Title extends Phaser.Scene{
     constructor() {
         super('Title')
     }
+    preload(){
+        this.load.image('logo', 'assets/gameLogo.png')
+    }
 
     create(){
-        this.add.text(w/2, h/2  - 30, 'VOIDLET', {
-            fontFamily: 'monospace',
-            fontSize: '25px',
-            fontStyle: 'bold',
-            color: '#4ee1ff',
-        }).setOrigin(0.5);
+        const logoImg = this.add.image(w/2, h/2 - 30, 'logo').setDisplaySize(160,60)
+
+        this.tweens.add({
+            targets: logoImg, y: logoImg.y - 4, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut'
+        });
 
         this.add.text(w/2, h/2+40, 'best '+ loadBEST(),{
             fontSize: '10px',
