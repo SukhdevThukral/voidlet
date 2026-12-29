@@ -2,8 +2,13 @@ const gridNo = 16;
 const cellSize = 8;
 const emptyPixel = -1
 const createdSprite = 'voidlet-sprite';
-const palette = [0xffffff, 0x4ee1ff, 0xff4d8d, 0xffe14d, 0x59ff8a, 0xb06bff, 0xff8a3d, 0x7f8cc9];
+const palette = [0xffffff, 0x4ee1ff, 0xff4d8d, 0xffe14d, 0x59ff8a, 0xb06bff, 0xff8a3d, 0x7f8cc9,
+    0xff2a2a, 0x3a6fd2, 0x1a1a5a, 0xa8ffc4, 0xff2dd1, 0xc8683a, 0xffd700, 0x000000];
 
+const paletteScore = [0,0,0,0,0,0,0,0, 20, 40, 60, 80, 100, 120, 160, 200];
+
+const paletteSeenKey = 'voidlet-colors-seen';
+const swatchRow = 8;
 
 function loadingSprite(storageKey = createdSprite){
     try{
@@ -60,6 +65,10 @@ class Draw extends Phaser.Scene{
         this.mirrorOn = true;
         this.cellRects = [];
 
+        const scoreUnlocks = Math.max(loadBEST(), this.run ? this.run.score:0);
+        const colorUnlocked = (swatchIndex) => scoreUnlocks >= paletteScore[swatchIndex];
+        
+
         const gridLeft = (w- gridNo * cellSize) / 2;
         const gridTop = 26;
 
@@ -80,13 +89,27 @@ class Draw extends Phaser.Scene{
 
         const swatchSize  = 10;
         const swatchGap = 3;
-        const paletteWidth = palette.length * swatchSize + (palette.length -1) * swatchGap;
-        const paletteLeft = (w - paletteWidth)/2;
-        const paletteTop = 165;
+        const rowWidth = swatchRow * swatchSize + (swatchRow - 1)* swatchGap;
+        const paletteLeft = (w - rowWidth)/2;
+        const paletteTop = 160;
+        const swatchrowGap = 15;
 
         this.colorSwatch = palette.map((swatchColor, swatchIndex) => {
-            const swatch = this.add.rectangle(paletteLeft + swatchIndex * (swatchSize + swatchGap), paletteTop, swatchSize, swatchSize, swatchColor).setOrigin(0).setInteractive();
+            const swatchX = paletteLeft + (swatchIndex % swatchRow) * (swatchSize + swatchGap);
+            const swatchY = paletteTop + Math.floor(swatchIndex / swatchRow) * swatchrowGap;
+            const swatch = this.add.rectangle(swatchX, swatchY, swatchSize, swatchSize, swatchColor).setOrigin(0).setInteractive();
+
+            if (!colorUnlocked(swatchIndex)){
+                swatch.setAlpha(0.5);
+                this.add.rectangle(swatchX+5, swatchY +3, 4,4).setStrokeStyle(1,0x9aa0c8)
+                this.add.rectangle(swatchX+5, swatchY+7, 6,4,0x9aa0c8 );
+            }
+
             swatch.on('pointerdown', () => {
+                if (!colorUnlocked(swatchIndex)){
+                    this.hintText.setText('unlocks at ' + paletteScore[swatchIndex] + ' pts').setColor('#ffe14d');
+                    return;
+                }
                 this.activeColor  = swatchColor;
                 this.highlightActive();
             });
@@ -105,7 +128,7 @@ class Draw extends Phaser.Scene{
         };
 
         const btnSpacing = 62;
-        const btnRowTop = 190;
+        const btnRowTop = 198;
 
         this.eraseBtn = makeBtn(w/2 - btnSpacing, btnRowTop, 'erase', () => {
             this.activeColor = emptyPixel;
@@ -122,9 +145,31 @@ class Draw extends Phaser.Scene{
             this.cellRects.forEach((cellRect, pixelIndex) => this.redraw(pixelIndex));
         });
 
-        this.hintText = this.add.text(w/2, 250, bossPres ? 'you gotta fight this bigman' : 'tap / drag to paint', {
+        this.hintText = this.add.text(w/2, 254, bossPres ? 'you gotta fight this bigman' : 'tap / drag to paint', {
             fontFamily: 'monospace', fontSize: '10px', color: '#7f8cc9'
         }).setOrigin(0.5);
+
+        const unlockedCount = paletteScore.filter((neededScore) => scoreUnlocks >= neededScore).length;
+
+        const freeColorCount = paletteScore.filter((neededScore)=> neededScore === 0).length;
+
+        let seenCount = freeColorCount;
+        try{
+            seenCount = Number(localStorage.getItem(paletteSeenKey)) || freeColorCount;
+        } catch{}
+
+        if (unlockedCount > seenCount){
+            this.hintText.setText('new color unlocked!!').setColor('#ffe14d');
+            for (let swatchIndex = seenCount; swatchIndex < unlockedCount; swatchIndex++){
+                this.tweens.add({
+                    targets: this.colorSwatch[swatchIndex], alpha: 0.2, duration: 200,  yoyo: true, repeat: 5
+                });
+            }
+            try{
+                localStorage.setItem(paletteSeenKey, unlockedCount);
+            } catch{}
+        }
+
 
         const startGame = ()  => {
             const isBlank = this.pixelColor.every((pixelColor) => pixelColor === emptyPixel);
@@ -146,7 +191,7 @@ class Draw extends Phaser.Scene{
             }
         };
 
-        makeBtn(w/2, 220, bossPres ? 'FIGHT' : 'PLAY', startGame).setFontSize('15px').setColor('#59ff8a')
+        makeBtn(w/2, 226, bossPres ? 'FIGHT' : 'PLAY', startGame).setFontSize('15px').setColor('#59ff8a')
         this.input.keyboard.on('keydown-ENTER', startGame);
 
         const paintPointer = (pointer) => {
