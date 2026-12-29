@@ -371,8 +371,21 @@ class Play extends Phaser.Scene{
             ...style, fontSize: '10px', color: '#7f8cc9'
         }).setOrigin(0.5);
 
+        const homeBtn = this.add.text(w/2, h/2 +65, 'homepage / redraw shit', {
+            ...style, fontSize: '10px', color: '#ffffff', backgroundColor: '#23234a', paddhing: {
+                x: 4, y:  3
+            }
+        }).setOrigin(0.5).setInteractive();
+
         this.time.delayedCall(400, () => {
-            this.input.once('pointerdown', ()=> this.scene.restart({}));
+
+            homeBtn.on('pointerdown', () => this.scene.start('Draw'));
+
+            this.input.once('pointerdown', (pointer, tappedObjects)=> {
+                if (tappedObjects.length === 0){
+                    this.scene.restart({});
+                }
+            });
             this.input.keyboard.once('keydown-SPACE', ()=> this.scene.restart({}));
         });
     }
