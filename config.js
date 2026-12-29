@@ -25,13 +25,13 @@ const heavySpeed = 0.6;
 const heavyPoints = 2;
 
 const sprites ={
-    enemy: [9, 8, 0xff4d8d],
+    enemy: [9, 8, 0x8a7468],
     bullet:[2,5,  0xffe14d],
     zig: [9,8, 0xb06bff],
     powerUp: [7,7, 0x59ff8a],
     heart: [8,8, 0xff3355],
     enemyBullet: [3,6, 0xff8a3d],
-    heavy: [14,12, 0xc8d0ff],
+    heavy: [14,12, 0xb04a2f],
 };
 
 const tripleChance = 0.04;
