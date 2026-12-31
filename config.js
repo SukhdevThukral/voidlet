@@ -55,12 +55,12 @@ const spawnWaveCut = 60;
 const shotShrinkWave = 0.05;
 const shotFloor = 0.45
 
-const sniperWave = 6;
-const sniperChance = 0.03;
+const sniperWave = 5;
+const sniperChance = 0.035;
 const sniperChanceAdd = 0.01;
 const sniperMaxChance = 0.1;
 const sniperMaxAlive = 1;
-const sniperHealth = 2;
+const sniperHealth = 4;
 const sniperPoints = 3;
 const sniperEnterSpeed =  70;
 const sniperHoverY = 35;
@@ -68,7 +68,7 @@ const sniperTrackSpeed = 45;
 const sniperAimTime = 1400;
 const sniperLockTime  = 450;
 const sniperCooldown = 1100;
-const sniperSpeed = 240;
+const sniperSpeed = 300;
 const sniperShots = 5;
 
 const snipeStrafespeed = 35;
