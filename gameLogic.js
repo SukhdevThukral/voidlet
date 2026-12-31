@@ -94,7 +94,7 @@ class Play extends Phaser.Scene{
 
         this.physics.add.overlap(this.bullets, this.enemies, (bullet, enemy) => {
             bullet.destroy();
-            if (enemy.heavy  && heavySurvival(this,enemy)){
+            if ((enemy.heavy || enemy.sniper) && heavySurvival(this,enemy)){
                 return;
             }
 
@@ -106,7 +106,7 @@ class Play extends Phaser.Scene{
             }
 
             enemy.destroy();
-            this.score += enemy.heavy?heavyPoints:1;
+            this.score += enemyPoints(enemy);
             this.scoreText.setText(this.score);
             registerKill(this);
         });
@@ -268,9 +268,10 @@ class Play extends Phaser.Scene{
             }
 
             const isHeavy = Math.random() < currentHeavyOdds(this.wave);
-            const zig = !isHeavy && Math.random() < currentZigOdds(this.wave);
+            const iSniper = !isHeavy &&  countSniper(this) < sniperMaxAlive && Math.random() < currentSnipeOdds(this.wave);
+            const zig = !isHeavy && !iSniper && Math.random() < currentZigOdds(this.wave);
 
-            const texture = isHeavy ? 'heavy': (zig ? 'zig' : 'enemy');
+            const texture = iSniper ? 'sniper' : (isHeavy ? 'heavy': (zig ? 'zig' : 'enemy'));
             const x = zig?Phaser.Math.Between(30,w-30): Phaser.Math.Between(10, w-10);
             const fallSpeed = isHeavy? currentSpeed(this.wave) * heavySpeed : currentSpeed(this.wave);
             const z = this.enemies.create(x, -10, texture).setVelocityY(fallSpeed);
@@ -282,6 +283,9 @@ class Play extends Phaser.Scene{
             }
             if (isHeavy){
                 giveHealth(z);
+            }
+            if (iSniper){
+                makeSniper(this, z);
             }
 
             this.scheduleSpawn(currentSpawnDelay(this.wave));
@@ -372,7 +376,7 @@ class Play extends Phaser.Scene{
         }).setOrigin(0.5);
 
         const homeBtn = this.add.text(w/2, h/2 +65, 'homepage / redraw shit', {
-            ...style, fontSize: '10px', color: '#ffffff', backgroundColor: '#23234a', paddhing: {
+            ...style, fontSize: '10px', color: '#ffffff', backgroundColor: '#23234a', padding: {
                 x: 4, y:  3
             }
         }).setOrigin(0.5).setInteractive();
@@ -425,6 +429,9 @@ class Play extends Phaser.Scene{
                 e.phase += delta/300;
                 e.setVelocityX(Math.cos(e.phase)*70)
                 updateShooting(this, e, delta);
+            }
+            if (e.sniper){
+                updateSniper(this, e, delta)
             }
             if (e.y > h + 8){
                 e.destroy();
