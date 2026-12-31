@@ -50,6 +50,8 @@ class Play extends Phaser.Scene{
         this.load.image('zig', 'assets/alienSaucer.png');
         this.load.image('enemyBullet', 'assets/enemyBullet.png');
         this.load.image('bullet', 'assets/bullet.png');
+        this.load.image('sniper', 'assets/sniper.png');
+        this.load.image('crosshair', 'assets/crosshairAim.png');
     }
 
     init(data){
