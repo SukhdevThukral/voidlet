@@ -32,13 +32,15 @@ const sprites ={
     heart: [8,8, 0xff3355],
     enemyBullet: [3,6, 0xff8a3d],
     heavy: [14,12, 0xb04a2f],
+    sniper: [12,10, 0xff2a2a],
+    crosshair: [9, 9, 0xff2a2a]
 };
 
-const tripleChance = 0.04;
-const tripleHeavyChance = 0.35;
+const tripleChance = 0.35;
+const tripleHeavyChance = 0.3;
 const heartOdds = 0.02;
 const heartHeavyOdds = 0.15;
-const tripleDuration = 8000;
+const tripleDuration = 7000;
 const firstWaveThresh = 15;
 const nextWaveAddition = 5;
 const waveBreaktime = 2200;
@@ -52,6 +54,25 @@ const zigMax = 0.6;
 const spawnWaveCut = 60;
 const shotShrinkWave = 0.05;
 const shotFloor = 0.45
+
+const sniperWave = 6;
+const sniperChance = 0.03;
+const sniperChanceAdd = 0.01;
+const sniperMaxChance = 0.1;
+const sniperMaxAlive = 1;
+const sniperHealth = 2;
+const sniperPoints = 3;
+const sniperEnterSpeed =  70;
+const sniperHoverY = 35;
+const sniperTrackSpeed = 45;
+const sniperAimTime = 1400;
+const sniperLockTime  = 450;
+const sniperCooldown = 1100;
+const sniperSpeed = 240;
+const sniperShots = 5;
+
+const snipeStrafespeed = 35;
+const sniperedgeGap = 8;
 
 function loadBEST(){
     try{
