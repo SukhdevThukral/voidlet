@@ -70,6 +70,21 @@ const sniperLockTime  = 450;
 const sniperCooldown = 1100;
 const sniperSpeed = 300;
 const sniperShots = 5;
+const bestWaveKey = 'voidlet-best-wave';
+
+function loadBestWave(){
+    try{
+        return Number(localStorage.getItem(bestWaveKey) || 0);
+    } catch{
+        return 0;
+    }
+}
+ 
+function saveBestWave(wave){
+    try{
+        localStorage.setItem(bestWaveKey ,wave);
+    } catch{}
+}
 
 const snipeStrafespeed = 35;
 const sniperedgeGap = 8;
