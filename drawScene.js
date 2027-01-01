@@ -116,14 +116,14 @@ class Draw extends Phaser.Scene{
             return swatch;
         });
 
-        const makeBtn = (centerX, centerY , label, onPress) => { 
+        const makeBtn = (centerX, centerY , label, onPress, eventName = 'pointerdown') => { 
             const btnLabel = this.add.text(centerX, centerY, label, {
                 fontFamily: 'monospace', fontSize: '10px', color: '#ffffff', backgroundColor: '#23234a',
                 padding: {
                     x: 4, y:3
                 }
             }).setOrigin(0.5).setInteractive();
-            btnLabel.on('pointerdown', onPress);
+            btnLabel.on(eventName, onPress);
             return btnLabel;
         };
 
@@ -193,6 +193,15 @@ class Draw extends Phaser.Scene{
 
         makeBtn(w/2, 226, bossPres ? 'FIGHT' : 'PLAY', startGame).setFontSize('15px').setColor('#59ff8a')
         this.input.keyboard.on('keydown-ENTER', startGame);
+
+        makeBtn(w-28, 226, 'share', () => {
+            const isBlank = this.pixelColor.every((pixelColor)=> pixelColor === emptyPixel);
+            if (isBlank){
+                this.hintText.setText('draw something!').setColor('#ff4d8d');
+                return;
+            }
+            shareCard(this.pixelColor, bossPres  ? 'my boss' : 'my ship');
+        }, 'pointerup');
 
         const paintPointer = (pointer) => {
             if (!pointer.isDown){
