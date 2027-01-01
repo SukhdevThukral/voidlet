@@ -52,6 +52,17 @@ class Play extends Phaser.Scene{
         this.load.image('bullet', 'assets/bullet.png');
         this.load.image('sniper', 'assets/sniper.png');
         this.load.image('crosshair', 'assets/crosshairAim.png');
+
+        this.load.image('starsFar', 'assets/bg/starsFar.png');
+        this.load.image('starsNear', 'assets/bg/starsNear.png');
+        this.load.image('planetMoon', 'assets/bg/planetMoon.png');
+        this.load.image('planetNeptune', 'assets/bg/planetNeptune.png');
+        this.load.image('planetJupiter', 'assets/bg/planetJupiter.png');
+        this.load.image('planetSaturn', 'assets/bg/planetSaturn.png');
+        this.load.image('cloudBig', 'assets/bg/cloudBig.png');
+        this.load.image('cloudMid', 'assets/bg/cloudMid.png');
+        this.load.image('cloudWisp', 'assets/bg/cloudWisp.png');
+        this.load.image('cloudTiny', 'assets/bg/cloudTiny.png');
     }
 
     init(data){
