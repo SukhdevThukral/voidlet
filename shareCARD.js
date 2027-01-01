@@ -57,7 +57,6 @@ async function makeCard(pixelColor, label){
     ctx.font = '16px "Press Start 2P"';
     ctx.letterSpacing = '-2px';
     
-    
     ctx.textAlign = 'left';
     ctx.fillText(cardDate, 60,60);
 
