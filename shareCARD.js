@@ -64,14 +64,22 @@ async function makeCard(pixelColor, label){
         ctx.fillRect(artLeft + col * cardCell, artTop + row * cardCell, cardCell, cardCell);
     });
 
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#ffffff';
-    ctx.font = '36px "Press Start 2P"';
-    ctx.fillText(label + ' by ' + (loadName() || 'player'), cardWidth / 2, 1190);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#7f8cc9';
+    ctx.font = '24px "Press Start 2P"';
+    ctx.fillText(loadName() || 'player', cardWidth - 60, 1280);
 
-    ctx.fillStyle = '#4ee1ff';
-    ctx.font = '28px "Press Start 2P"';
-    ctx.fillText('created in voidlet :3', cardWidth/2, 1280);
+    ctx.fillStyle = '#555a7a';
+    ctx.font = '16px "Press Start 2P"';
+    ctx.fillText('created in voidlet', cardWidth - 60, 1320);
+
+    const bestScore = loadBEST();
+    if (bestScore > 0){
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#ffd700';
+        ctx.font = '24px "Press Start 2P"';
+        ctx.fillText('best ' + bestScore, 60, 1320)
+    }
 
     return canvas;
 }
