@@ -42,6 +42,27 @@ async function makeCard(pixelColor, label){
     const logoWidth = logo.width*logoScale
 
     ctx.drawImage(logo, (cardWidth-logoWidth) / 2, 90, logoWidth, logo.height * logoScale);
+    const now = new Date();
+
+    const cardDate = now.toLocaleDateString('en-GB', {
+        day: 'numeric', month: 'short', year: 'numeric'
+    });
+
+    const cardTime = now.toLocaleTimeString('en-GB', {
+        hour: '2-digit', minute: '2-digit', hour12: true
+    });
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#555a7a';
+    ctx.font = '16px "Press Start 2P"';
+    ctx.letterSpacing = '-2px';
+    
+    
+    ctx.textAlign = 'left';
+    ctx.fillText(cardDate, 60,60);
+
+    ctx.textAlign = 'right';
+    ctx.fillText(cardTime, cardWidth-60,60)
 
     const artSize = gridNo * cardCell;
     const artLeft = (cardWidth - artSize) / 2;
@@ -70,15 +91,22 @@ async function makeCard(pixelColor, label){
     ctx.fillText(loadName() || 'player', cardWidth - 60, 1280);
 
     ctx.fillStyle = '#555a7a';
-    ctx.font = '16px "Press Start 2P"';
-    ctx.fillText('created in voidlet', cardWidth - 60, 1320);
+    ctx.font = '18px "Press Start 2P"';
+    ctx.fillText('created in voidlet', cardWidth - 60, 1330);
 
     const bestScore = loadBEST();
     if (bestScore > 0){
         ctx.textAlign = 'left';
         ctx.fillStyle = '#ffd700';
         ctx.font = '24px "Press Start 2P"';
-        ctx.fillText('best ' + bestScore, 60, 1320)
+        ctx.fillText('best ' + bestScore, 60, 1295)
+
+        const bestWAVE = loadBestWave();
+        if (bestWAVE > 0){
+            ctx.fillStyle = '#7f8cc9';
+            ctx.font = '16px "Press Start 2P"';
+            ctx.fillText('wave ' + bestWAVE, 60, 1330);
+        }
     }
 
     return canvas;
