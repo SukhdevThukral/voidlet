@@ -200,7 +200,7 @@ class Draw extends Phaser.Scene{
                 this.hintText.setText('draw something!').setColor('#ff4d8d');
                 return;
             }
-            shareCard(this.pixelColor, bossPres  ? 'my boss' : 'my ship');
+            shareCard(this.pixelColor, bossPres  ? 'boss' : 'ship');
         }, 'pointerup');
 
         const paintPointer = (pointer) => {
