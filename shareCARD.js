@@ -1,0 +1,105 @@
+const cardWidth = 1080;
+const cardHeight = 1350;
+
+const cardCell = 40;
+
+function loadCardImg(src){
+    return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => 
+            resolve(img)
+        img.onerror = reject;
+        img.src = src;
+    });
+}
+
+function colorINCSS(color){
+    return '#' + color.toString(16).padStart(6, '0');
+}
+
+async function makeCard(pixelColor, label){
+    await document.fonts.load('30px "Press Start 2P"');
+    const logo = await loadCardImg('assets/gameLogo.png');
+
+    const canvas = document.createElement('canvas');
+    canvas.width = cardWidth;
+    canvas.height = cardHeight;
+    const ctx = canvas.getContext('2d');
+
+    ctx.imageSmoothingEnabled = false;
+    ctx.fillStyle = '#0b0b1a';
+    ctx.fillRect(0,0, cardWidth, cardHeight);
+
+    for (let starIndex = 0; starIndex < 60; starIndex++){
+        const starX = (starIndex * 400)  % cardWidth;
+        const starY = (starIndex * 650) % cardHeight;
+
+        ctx.fillStyle = starIndex % 5 === 0 ? '#ffffff' : '#3a4a8a';
+        ctx.fillRect(starX - starX%4, starY - starY %4,4,4)
+    }
+
+    const logoScale = 8;
+    const logoWidth = logo.width*logoScale
+
+    ctx.drawImage(logo, (cardWidth-logoWidth) / 2, 90, logoWidth, logo.height * logoScale);
+
+    const artSize = gridNo * cardCell;
+    const artLeft = (cardWidth - artSize) / 2;
+    const artTop = 420;
+
+    ctx.fillStyle = '#12122b';
+    ctx.fillRect(artLeft - 20, artTop-20, artSize+40, artSize+40);
+    ctx.strokeStyle = '#4ee1ff';
+    ctx.lineWidth = 6;
+    ctx.strokeRect(artLeft - 20, artTop - 20, artSize + 40, artSize + 40);
+
+    pixelColor.forEach((color, pixelIndex) => {
+        if (color === emptyPixel){
+            return;
+        }
+
+        const col = pixelIndex % gridNo;
+        const row = Math.floor(pixelIndex / gridNo);
+        ctx.fillStyle = colorINCSS(color);
+        ctx.fillRect(artLeft + col * cardCell, artTop + row * cardCell, cardCell, cardCell);
+    });
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '36px "Press Start 2P"';
+    ctx.fillText(label + ' by ' + (loadName() || 'player'), cardWidth / 2, 1190);
+
+    ctx.fillStyle = '#4ee1ff';
+    ctx.font = '28px "Press Start 2P"';
+    ctx.fillText('created in voidlet :3', cardWidth/2, 1280);
+
+    return canvas;
+}
+
+async function shareCard(pixelColor, label){
+    const canvas = await makeCard(pixelColor, label);
+    canvas.toBlob(async (blob) => {
+        const file = new File([blob], 'voidlet-card.png', {
+            type: 'image/png'
+        });
+
+        if (navigator.canShare && navigator.canShare({
+            files: [file]
+        })){
+            try{
+                await navigator.share({files: [file], text: 'created in voidlet!'});
+                return;
+            } catch(shareError){
+                if(shareError.name === 'AbortError'){
+                    return;
+                }
+            }
+        }
+
+        const link = document.createElement('a');
+        link.href =URL.createObjectURL(blob);
+        link.download = 'voidlet-card.png';
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    }, 'image/png');
+}
