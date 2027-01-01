@@ -327,6 +327,7 @@ class Play extends Phaser.Scene{
     }
 
     gameOver(){
+        console.log('current wave:', this.wave);
         this.over = true;
         this.physics.pause();
 
@@ -355,6 +356,10 @@ class Play extends Phaser.Scene{
 
         if (newScore){
             saveBest(this.score);
+        }
+
+        if (this.wave > loadBestWave()){
+            saveBestWave(this.wave);
         }
 
         const bestestText = this.add.text(w/2, h/2+20, newScore ? 'new best!' : 'best ' + previosScore, {
