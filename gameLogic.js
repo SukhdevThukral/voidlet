@@ -37,7 +37,7 @@ class Title extends Phaser.Scene{
         this.input.keyboard.once('keydown-SPACE', start);
         this.input.keyboard.once('keydown-ENTER', start);
         //testing the shield 
-        this.input.keyboard.on('keydown-X', () => activateShield(this));
+        
     }
 }
 
@@ -68,6 +68,7 @@ class Play extends Phaser.Scene{
 
         this.load.image('shieldRing', 'assets/shieldRing.png')
         this.load.image('shieldPickup', 'assets/shieldPickup.png');
+        this.load.image('bomb', 'assets/bomb.png');
     }
 
     init(data){
@@ -106,6 +107,7 @@ class Play extends Phaser.Scene{
         invincibleSetup(this);
         powerUp(this);
         shieldSetup(this);
+        bombSetup(this);
         setupEscalation(this, this.incomingRun);
         
         this.physics.add.overlap(this.player, this.powerUps, (player, p) => {
@@ -324,7 +326,10 @@ class Play extends Phaser.Scene{
         }
 
         if (hit && shieldActive(this)){
-            this.burst(this.player.x, this.player.y, 0x ,6,14);
+            this.burst(this.player.x, this.player.y, 0x4ee1ff ,6,14);
+            this.shieldLeft = 0;
+            this.shieldRing.setVisible(false);
+            return;
         }
 
         this.lives--;
