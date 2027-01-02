@@ -41,10 +41,10 @@ const sprites ={
     bomb: [11,11,0x5a5a7a],
 };
 
-const shieldChance = 0.02;
-const shieldHeavyChance = 0.08;
+const shieldChance = 0.05;
+const shieldHeavyChance = 0.1;
 
-const bombChance = 0.019;
+const bombChance = 0.015;
 const bombHeavyChance = 0.05;
 
 const tripleChance = 0.02;
