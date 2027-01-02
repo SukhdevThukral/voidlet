@@ -5,14 +5,16 @@ const planetDelayMax = 9000;
 
 const cloudKeys = ['cloudBig', 'cloudMid', 'cloudWisp', 'cloudTiny'];
 const cloudSpeed = 20;
-const cloudAlpha = 0.4;
+const cloudAlpha = 0.75;
 const cloudDelayMin = 2500;
 const cloudDelayMax = 7000;
 
 function setupBackground(scene){
     scene.starsFar = scene.add.tileSprite(0,0,w,h, 'starsFar').setOrigin(0).setDepth(-30);
     scene.starsNear = scene.add.tileSprite(0,0,w,h, 'starsNear').setOrigin(0).setDepth(-10);
-
+    scene.starsFar.setTileScale(2);
+    scene.starsNear.setTileScale(2);
+    
     scene.planet = null;
     scene.planetWait = Phaser.Math.Between(1500,4000);
 
@@ -40,7 +42,7 @@ function spawnCloud(scene){
     }
 
     const cloudKey = Phaser.Utils.Array.GetRandom(loadedClouds);
-    const cloud = scene.add.image(Phaser.Math.Between(0,w),0,cloudKey).setDepth(-5);
+    const cloud = scene.add.image(Phaser.Math.Between(0,w),0,cloudKey).setDepth(-5).setAlpha(cloudAlpha);
 
     cloud.y = -cloud.height / 2;
     cloud.setFlipX(Math.random() < 0.5);
