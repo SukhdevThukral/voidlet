@@ -36,6 +36,8 @@ class Title extends Phaser.Scene{
         this.input.once('pointerdown', start);
         this.input.keyboard.once('keydown-SPACE', start);
         this.input.keyboard.once('keydown-ENTER', start);
+        //testing the shield 
+        this.input.keyboard.on('keydown-X', () => activateShield(this));
     }
 }
 
@@ -63,6 +65,9 @@ class Play extends Phaser.Scene{
         this.load.image('cloudMid', 'assets/bg/cloudMid.png');
         this.load.image('cloudWisp', 'assets/bg/cloudWisp.png');
         this.load.image('cloudTiny', 'assets/bg/cloudTiny.png');
+
+        this.load.image('shieldRing', 'assets/shieldRing.png')
+        this.load.image('shieldPickup', 'assets/shieldPickup.png');
     }
 
     init(data){
@@ -100,6 +105,7 @@ class Play extends Phaser.Scene{
         enemyShooting(this);
         invincibleSetup(this);
         powerUp(this);
+        shieldSetup(this);
         setupEscalation(this, this.incomingRun);
         
         this.physics.add.overlap(this.player, this.powerUps, (player, p) => {
@@ -317,6 +323,10 @@ class Play extends Phaser.Scene{
             startInvincible(this);
         }
 
+        if (hit && shieldActive(this)){
+            this.burst(this.player.x, this.player.y, 0x ,6,14);
+        }
+
         this.lives--;
         this.showLives();
         this.cameras.main.shake(120, 0.01);
@@ -341,6 +351,7 @@ class Play extends Phaser.Scene{
     gameOver(){
         console.log('current wave:', this.wave);
         this.over = true;
+        this.shieldRing.setVisible(false);
         this.physics.pause();
 
         const shipPixels = loadingSprite() || [];
@@ -430,6 +441,7 @@ class Play extends Phaser.Scene{
 
         this.targetX = Phaser.Math.Clamp(this.targetX, 6, w - 6);
         this.player.x +=  (this.targetX - this.player.x) * moveEase;
+        updateShield(this, delta);
 
         this.bullets.getChildren().forEach((b) => {
             if (b.y < -6 || b.x < -6 || b.x > w +6) {
