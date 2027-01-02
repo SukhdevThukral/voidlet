@@ -36,8 +36,8 @@ const sprites ={
     crosshair: [9, 9, 0xff2a2a]
 };
 
-const tripleChance = 0.35;
-const tripleHeavyChance = 0.3;
+const tripleChance = 0.02;
+const tripleHeavyChance = 0.2;
 const heartOdds = 0.02;
 const heartHeavyOdds = 0.15;
 const tripleDuration = 7000;
