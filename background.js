@@ -1,5 +1,5 @@
 const planetKeys = ['planetMoon', 'planetNeptune', 'planetJupiter', 'planetSaturn'];
-const planetSpeed = 7;
+const planetSpeed = 14;
 const planetDelayMin = 3000;
 const planetDelayMax = 9000;
 
@@ -11,8 +11,8 @@ const cloudDelayMin = 2500;
 const cloudDelayMax = 7000;
 
 function setupBackground(scene){
-    scene.starsFar = scene.add.tileSprite(0,0,w,h, 'starsFar').setOrigin(0).setDepth(-30);
-    scene.starsNear = scene.add.tileSprite(0,0,w,h, 'starsNear').setOrigin(0).setDepth(-10);
+    scene.starsFar = scene.add.tileSprite(0,0,w,h, 'starsFar').setOrigin(0).setDepth(-30).setAlpha(0.5);
+    scene.starsNear = scene.add.tileSprite(0,0,w,h, 'starsNear').setOrigin(0).setDepth(-10).setAlpha(0.5);
     scene.starsFar.setTileScale(2);
     scene.starsNear.setTileScale(2);
 
