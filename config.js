@@ -39,10 +39,15 @@ const sprites ={
     crosshair: [9, 9, 0xff2a2a]
 };
 
+const shieldChance = 0.03
+const shieldHeavyChance = 0.1;
+
 const tripleChance = 0.02;
 const tripleHeavyChance = 0.2;
+
 const heartOdds = 0.02;
 const heartHeavyOdds = 0.15;
+
 const tripleDuration = 7000;
 const firstWaveThresh = 15;
 const nextWaveAddition = 5;
