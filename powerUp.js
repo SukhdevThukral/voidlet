@@ -43,6 +43,11 @@ function rollDrop(scene, enemy){
     if (rolls < heartChances + tripleOdds){
         return 'powerUp';
     }
+
+    const shieldOdds = enemy.heavy ? shieldHeavyChance : shieldChance;
+    if (rolls < heartChances + tripleOdds + shieldOdds){
+        return 'shieldPickup'
+    }
     return null;
 }
 
@@ -57,6 +62,8 @@ function collectPick(scene, pickingUp){
     if (pickingUp.kind === 'heart'){
         scene.lives++;
         scene.showLives();
+    } else if (pickingUp.kind === 'shieldPickup'){
+        activateShield(scene)
     } else{
         scene.tripleLeft = tripleDuration;
     }
