@@ -36,11 +36,16 @@ const sprites ={
     enemyBullet: [3,6, 0xff8a3d],
     heavy: [14,12, 0xb04a2f],
     sniper: [12,10, 0xff2a2a],
-    crosshair: [9, 9, 0xff2a2a]
+    crosshair: [9, 9, 0xff2a2a],
+    shieldPickup: [11, 11, 0x4ee1ff],
+    bomb: [11,11,0x5a5a7a],
 };
 
-const shieldChance = 0.03
-const shieldHeavyChance = 0.1;
+const shieldChance = 0.02;
+const shieldHeavyChance = 0.08;
+
+const bombChance = 0.019;
+const bombHeavyChance = 0.05;
 
 const tripleChance = 0.02;
 const tripleHeavyChance = 0.2;
