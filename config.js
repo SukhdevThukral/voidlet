@@ -24,6 +24,9 @@ const heavyMax = 0.25;
 const heavySpeed = 0.6;
 const heavyPoints = 2;
 
+const shieldDuration = 6000;
+const shieldWarning = 1500;
+
 const sprites ={
     enemy: [9, 8, 0x8a7468],
     bullet:[2,5,  0xffe14d],
