@@ -23,40 +23,44 @@ function fireBullets(scene){
 
 function rollDrop(scene, enemy){
     const rolls = Math.random();
-    const heartChances =(() => {
-        if (scene.lives < totalLives){
-            if (enemy.heavy){
-                return heartHeavyOdds;
-            } else {
-                return heartOdds;
-            }
-        } else {
-            return 0;
+    let limit = 0;
+
+    if (scene.lives < totalLives){
+        limit += enemy.heavy ? heartHeavyOdds : heartOdds;
+        if (rolls < limit){
+            return 'heart';
         }
-    })();
-
-    if (rolls < heartChances){
-        return 'heart';
     }
 
-    const tripleOdds = enemy.heavy ? tripleHeavyChance : tripleChance;
-    if (rolls < heartChances + tripleOdds){
-        return 'powerUp';
+    limit += enemy.heavy ? tripleHeavyChance : tripleChance;
+    if (rolls < limit){
+        return 'powerUp'
     }
 
-    const shieldOdds = enemy.heavy ? shieldHeavyChance : shieldChance;
-    if (rolls < heartChances + tripleOdds + shieldOdds){
-        return 'shieldPickup'
+    limit += enemy.heavy ? shieldHeavyChance : shieldChance;
+    if (rolls < limit) {
+        return 'shieldPickup';
     }
+
+    limit += enemy.heavy ? bombHeavyChance : bombChance;
+    if (rolls < limit){ 
+        return 'bomb';
+    }
+
     return null;
 }
 
 function dropPickup(scene, x,y, kind){
     const pickingUp = scene.powerUps.create(x,y, kind).setVelocityY(40);
     pickingUp.kind = kind;
+
+    if (kind === 'bomb'){
+        pickingUp.setScale(0.5);
+    }
 }
 
 function collectPick(scene, pickingUp){
+    
     scene.burst(pickingUp.x, pickingUp.y, sprites[pickingUp.kind][2], 6, 10);
 
     if (pickingUp.kind === 'heart'){
@@ -64,6 +68,8 @@ function collectPick(scene, pickingUp){
         scene.showLives();
     } else if (pickingUp.kind === 'shieldPickup'){
         activateShield(scene)
+    } else if (pickingUp.kind === 'bomb'){
+        explodeBomb(scene);
     } else{
         scene.tripleLeft = tripleDuration;
     }
