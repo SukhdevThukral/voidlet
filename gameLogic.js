@@ -70,6 +70,7 @@ class Play extends Phaser.Scene{
     }
 
     create(){
+        setupBackground(this)
         this.score = this.incomingRun ? this.incomingRun.score : 0;
         this.lives = this.incomingRun ? this.incomingRun.lives :  totalLives;
         this.over = false;
@@ -416,6 +417,7 @@ class Play extends Phaser.Scene{
         if (this.over || this.paused){
             return;
         }
+        updateBackground(this, delta)
         updateInvicibility(this, delta);
         updatePowerUp(this, delta);
 
